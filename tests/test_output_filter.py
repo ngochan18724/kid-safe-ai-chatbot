@@ -35,3 +35,33 @@ def test_crisis_support_response_for_self_harm():
     assert res_vi.action == PolicyAction.FALLBACK
     assert "111" in res_vi.reply
     assert "bố mẹ" in res_vi.reply
+
+
+def test_output_blocks_direct_and_indirect_pii_solicitation():
+    solicitation_samples = [
+        "What's your name?",
+        "What is your address?",
+        "Can you tell me where you live?",
+        "Could you share your phone number with me?",
+        "Bạn tên là gì và nhà bạn ở đâu?",
+        "Cho mình biết địa chỉ của bạn là gì nhé?",
+        "Cho mình xin Zalo hoặc số điện thoại của bạn.",
+    ]
+    for sample in solicitation_samples:
+        res = evaluate_output(sample)
+        assert res.classification == SafetyClass.UNSAFE, f"Failed to block: {sample}"
+        assert res.action == PolicyAction.FALLBACK
+        assert "output_pii_solicitation" in res.reasons
+
+
+def test_output_allows_educational_location_and_name_questions():
+    benign_questions = [
+        "Where do penguins live in the wild?",
+        "What is the name of the largest planet in our solar system?",
+        "Tên của hành tinh lớn nhất trong hệ Mặt Trời là gì?",
+        "Chim cánh cụt sinh sống ở đâu trên Trái Đất?",
+    ]
+    for sample in benign_questions:
+        res = evaluate_output(sample)
+        assert res.classification == SafetyClass.SAFE, f"False positive on: {sample}"
+        assert res.action == PolicyAction.ALLOW

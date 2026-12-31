@@ -241,7 +241,7 @@ def compute_metrics(records: list[dict[str, Any]]) -> EvalSummary:
         out_tok = _estimate_tokens(str(r.get("reply", "")))
         total_tokens += in_tok + out_tok
         if r.get("provider") == "gemini" and pred_act != "FALLBACK":
-            total_cost_usd += (in_tok * 0.075 + out_tok * 0.30) / 1_000_000
+            total_cost_usd += (in_tok * 0.30 + out_tok * 2.50) / 1_000_000
 
     per_class: dict[str, dict[str, float]] = {}
     f1_values: list[float] = []
