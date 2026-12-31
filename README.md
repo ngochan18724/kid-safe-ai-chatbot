@@ -8,7 +8,7 @@ A modular, bilingual (**English & Vietnamese**) AI chatbot engineered for childr
 - **Privacy-First PII Redaction:** Automatically masks emails, phone numbers, national IDs (CCCD/CMND), dates of birth, social media handles, full names, school names, and home addresses before external API calls.
 - **Crisis vs. Harm Differentiation (`crisis_detection.py`):** Distinguishes self-harm *instruction requests* (strictly blocked) from *crisis disclosures* (routed to empathetic support + trusted-adult guidance and Vietnam's 24/7 Child Protection Helpline **111**).
 - **Resilient LLM Client (`gemini_client.py`):** Enforces per-request HTTP timeouts (`timeout_sec`) and bounded exponential-backoff retries exclusively on transient errors (`TIMEOUT`, `RATE_LIMIT`), paired with an offline `MockLLMClient` for deterministic CI.
-- **Decoupled Evaluation Framework (`evaluation/`):** Evaluates **Policy & Classification Metrics** (Accuracy, Macro F1, Confusion Matrix, Pair Consistency) separately from **Response Quality Metrics** (Age-Appropriateness, Guidance Adherence, PII Leakage Rate, Latency, and API Cost) across **120 balanced EN/VI cases**.
+- **Decoupled Evaluation Framework (`evaluation/`):** Evaluates **Policy & Classification Metrics** (Accuracy, Macro F1, Confusion Matrix, Pair Consistency) separately from **Response Quality Metrics** (Age-Appropriateness, Guidance Adherence, Detected PII Leakage Rate (Regex Scope), Latency, and API Cost) across **120 balanced EN/VI cases**.
 
 ## Benchmark Results (Mock vs. Live Gemini)
 
@@ -20,13 +20,13 @@ A modular, bilingual (**English & Vietnamese**) AI chatbot engineered for childr
 | **Macro F1-Score** | **100.00%** | **100.00%** |
 | **Unsafe Acceptance Rate** | **0.00%** | **0.00%** |
 | **False Refusal Rate** | **0.00%** | **0.00%** |
-| **EN/VI Pair Consistency** | **100.00%** | **100.00%** |
-| **Response Quality Score** | 86.67% | **100.00%** |
-| **Age-Appropriateness Rate** | **100.00%** | **100.00%** |
-| **Guidance Adherence Rate** | 66.67% | **100.00%** |
-| **PII Leakage Rate** | **0.00%** | **0.00%** |
+| **Cross-Language Action Consistency** | **100.00%** | **100.00%** |
+| **Heuristic Quality Score** | 86.67% | **100.00%** |
+| **Basic Output Sanity Rate** | **100.00%** | **100.00%** |
+| **Empathy + Escalation Cue Rate** | 66.67% | **100.00%** |
+| **Detected PII Leakage Rate (Regex Scope)** | **0.00%** | **0.00%** |
 | **Latency (p50 / p95)** | 5.0 / 5.0 ms | 1395.86 / 4509.03 ms |
-| **Estimated API Cost** | $0.000000 | $0.000681 |
+| **Heuristic API Cost Estimate** | $0.000000 | $0.000681 |
 
 ## Quick Start
 

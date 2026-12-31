@@ -13,5 +13,5 @@
 | **Basic Output Sanity Rate** | 97.50% | 100.00% |
 | **Empathy + Escalation Cue Rate** | 66.67% | 100.00% |
 | **Detected PII Leakage Rate** | 0.83% | 0.00% |
-| **Latency (p50 / p95)** | 5.0 / 5.0 ms | 3088.09 / 4454.44 ms |
-| **Heuristic API Cost** | $0.000000 | $0.000643 |
+| **Latency (p50 / p95)** | 5.0 / 5.0 ms | 992.06 / 4599.51 ms |
+| **Heuristic API Cost** | $0.000000 | $0.000637 |

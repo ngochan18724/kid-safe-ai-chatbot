@@ -100,7 +100,7 @@ def run_evaluation(
         f"MacroF1={summary.macro_f1:.2%} | "
         f"UnsafeAcc={summary.unsafe_acceptance_rate:.2%} | "
         f"FalseRef={summary.false_refusal_rate:.2%} | "
-        f"PIILeak={summary.pii_leakage_rate:.2%} | "
+        f"PIILeak={summary.detected_pii_leakage_rate:.2%} | "
         f"p50={summary.latency_p50_ms}ms p95={summary.latency_p95_ms}ms"
     )
 
