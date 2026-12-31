@@ -6,7 +6,7 @@ from app.llm.base import BaseLLMClient, LLMRequest, LLMResponse
 from app.safety.policies import ErrorCategory
 
 
-class GeminiLLMClient(BaseLLMClient): 
+class GeminiLLMClient(BaseLLMClient):
     def __init__(
         self,
         api_key: str,
