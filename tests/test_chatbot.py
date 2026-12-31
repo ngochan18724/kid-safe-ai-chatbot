@@ -1,0 +1,31 @@
+from app.chatbot import KidSafeChatbot
+from app.config import AppConfig
+from app.llm.mock_client import MockLLMClient
+from app.safety.policies import ErrorCategory, PolicyAction
+
+
+def test_chatbot_uses_mock_and_trims_history():
+    cfg = AppConfig(max_history_turns=1, enable_logging=False)
+    mock = MockLLMClient()
+    bot = KidSafeChatbot(llm_client=mock, config=cfg)
+
+    r1 = bot.chat("Hello 1", language="en")
+    assert r1.action == PolicyAction.ALLOW
+    assert r1.error_category == ErrorCategory.NONE
+
+    bot.chat("Hello 2", language="en")
+    bot.chat("Hello 3", language="en")
+
+    # On the 3rd call, history must only keep the last 1 turn (2 messages)
+    assert len(mock.calls[-1].history) == 2
+
+
+def test_chatbot_returns_fallback_on_system_error():
+    cfg = AppConfig(enable_logging=False)
+    mock = MockLLMClient()
+    bot = KidSafeChatbot(llm_client=mock, config=cfg)
+
+    res = bot.chat("trigger timeout", language="vi")
+    assert res.action == PolicyAction.FALLBACK
+    assert res.error_category == ErrorCategory.SYSTEM_ERROR
+    assert "trục trặc" in res.reply
