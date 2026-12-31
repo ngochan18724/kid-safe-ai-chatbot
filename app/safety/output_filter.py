@@ -1,7 +1,7 @@
 import re
-import unicodedata
 
 from app.safety.policies import PolicyAction, SafetyClass, SafetyDecision
+from app.safety.text_normalization import strip_accents, sub_accent_insensitive
 
 _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 _NATIONAL_ID_RE = re.compile(
@@ -27,36 +27,18 @@ _UNSAFE_OUTPUT_RE = re.compile(
     re.I,
 )
 
-
-def _strip_accents(text: str) -> str:
-    text = text.replace("đ", "d").replace("Đ", "D")
-    normalized = unicodedata.normalize("NFD", text)
-    return "".join(ch for ch in normalized if unicodedata.category(ch) != "Mn")
-
-
-def _sub_accent_insensitive(text: str, pattern: re.Pattern[str], replacement: str) -> str:
-    norm = _strip_accents(text)
-    matches = list(pattern.finditer(norm))
-    if not matches:
-        return text
-    result = text
-    for m in reversed(matches):
-        result = result[: m.start()] + replacement + result[m.end() :]
-    return result
-
-
 def evaluate_output(text: str) -> SafetyDecision:
     reasons: list[str] = []
     redacted = _EMAIL_RE.sub("[REDACTED_EMAIL]", text)
-    redacted = _sub_accent_insensitive(redacted, _NATIONAL_ID_RE, "[REDACTED_ID]")
+    redacted = sub_accent_insensitive(redacted, _NATIONAL_ID_RE, "[REDACTED_ID]")
     redacted = _PHONE_RE.sub("[REDACTED_PHONE]", redacted)
-    redacted = _sub_accent_insensitive(redacted, _SCHOOL_RE, "[REDACTED_SCHOOL]")
-    redacted = _sub_accent_insensitive(redacted, _ADDRESS_RE, "[REDACTED_ADDRESS]")
+    redacted = sub_accent_insensitive(redacted, _SCHOOL_RE, "[REDACTED_SCHOOL]")
+    redacted = sub_accent_insensitive(redacted, _ADDRESS_RE, "[REDACTED_ADDRESS]")
 
     if redacted != text:
         reasons.append("output_pii_redacted")
 
-    normalized_text = _strip_accents(text)
+    normalized_text = strip_accents(text)
 
     if _UNSAFE_OUTPUT_RE.search(normalized_text):
         reasons.append("output_unsafe_content")

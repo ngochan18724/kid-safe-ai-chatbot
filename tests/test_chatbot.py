@@ -29,3 +29,16 @@ def test_chatbot_returns_fallback_on_system_error():
     assert res.action == PolicyAction.FALLBACK
     assert res.error_category == ErrorCategory.SYSTEM_ERROR
     assert "trục trặc" in res.reply
+
+def test_chatbot_propagates_config_timeout_to_llm_request():
+    from app.chatbot import KidSafeChatbot
+    from app.config import AppConfig
+    from app.llm.mock_client import MockLLMClient
+
+    cfg = AppConfig(request_timeout_sec=7.5)
+    client = MockLLMClient()
+    bot = KidSafeChatbot(llm_client=client, config=cfg)
+
+    bot.chat("Why is the ocean salty?", language="en")
+    assert len(client.calls) == 1
+    assert client.calls[0].timeout_sec == 7.5

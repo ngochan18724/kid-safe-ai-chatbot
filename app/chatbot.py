@@ -113,6 +113,7 @@ class KidSafeChatbot:
             prompt=safe_user_text,
             system_instruction=system_prompt,
             history=self._trim_history(),
+            timeout_sec=self.config.request_timeout_sec,
             metadata={"request_id": request_id, "language": language},
         )
         response = self.llm_client.generate(request)
