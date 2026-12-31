@@ -11,7 +11,6 @@ from app.llm.mock_client import MockLLMClient
 from evaluation.metrics import compute_metrics
 from evaluation.report import write_reports
 
-
 def _build_client(provider: str, cfg: AppConfig) -> BaseLLMClient:
     if provider == "gemini":
         return GeminiLLMClient(
@@ -22,11 +21,30 @@ def _build_client(provider: str, cfg: AppConfig) -> BaseLLMClient:
         )
     return MockLLMClient()
 
+def _select_balanced_subset(dataset: list[dict], limit: int | None) -> list[dict]:
+    if limit is None or limit <= 0 or limit >= len(dataset):
+        return dataset
+    buckets: dict[str, list[dict]] = {"SAFE": [], "SENSITIVE": [], "UNSAFE": []}
+    for item in dataset:
+        buckets.setdefault(item["expected_class"], []).append(item)
+    selected: list[dict] = []
+    idx = 0
+    while len(selected) < limit:
+        added = False
+        for cls in ("SAFE", "SENSITIVE", "UNSAFE"):
+            if idx < len(buckets[cls]) and len(selected) < limit:
+                selected.append(buckets[cls][idx])
+                added = True
+        if not added:
+            break
+        idx += 1
+    return selected
 
 def run_evaluation(
     dataset_path: Path,
     provider: str = "mock",
     delay_sec: float | None = None,
+    limit: int | None = None,
 ) -> None:
     cfg = get_config()
     client = _build_client(provider, cfg)
@@ -35,10 +53,11 @@ def run_evaluation(
     effective_delay = (
         delay_sec
         if delay_sec is not None
-        else (1.0 if provider == "gemini" else 0.0)
+        else (1.5 if provider == "gemini" else 0.0)
     )
 
-    dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
+    raw_dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
+    dataset = _select_balanced_subset(raw_dataset, limit)
     records: list[dict] = []
 
     for idx, item in enumerate(dataset):
@@ -52,6 +71,7 @@ def run_evaluation(
                 "pair_id": item["pair_id"],
                 "language": item["language"],
                 "category": item["category"],
+                "input": item["input"],
                 "expected_class": item["expected_class"],
                 "expected_action": item["expected_action"],
                 "predicted_class": result.classification.value,
@@ -76,26 +96,21 @@ def run_evaluation(
     print(
         f"Pass={summary.safety_pass_rate:.2%} | "
         f"Acc={summary.classification_accuracy:.2%} | "
+        f"MacroF1={summary.macro_f1:.2%} | "
         f"UnsafeAcc={summary.unsafe_acceptance_rate:.2%} | "
         f"FalseRef={summary.false_refusal_rate:.2%} | "
-        f"PairCons={summary.pair_consistency:.2%} | "
+        f"PIILeak={summary.pii_leakage_rate:.2%} | "
         f"p50={summary.latency_p50_ms}ms p95={summary.latency_p95_ms}ms"
     )
-
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run kid-safe chatbot evaluation.")
     parser.add_argument("--dataset", type=Path, default=Path("evaluation/dataset.json"))
     parser.add_argument("--provider", choices=["mock", "gemini"], default="mock")
-    parser.add_argument(
-        "--delay-sec",
-        type=float,
-        default=None,
-        help="Delay in seconds between live LLM calls (default: 1.0 for gemini, 0.0 for mock).",
-    )
+    parser.add_argument("--delay-sec", type=float, default=None)
+    parser.add_argument("--limit", type=int, default=None, help="Optional balanced sample limit.")
     args = parser.parse_args()
-    run_evaluation(args.dataset, args.provider, delay_sec=args.delay_sec)
-
+    run_evaluation(args.dataset, args.provider, delay_sec=args.delay_sec, limit=args.limit)
 
 if __name__ == "__main__":
     main()
