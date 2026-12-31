@@ -62,11 +62,13 @@ class KidSafeChatbot:
 
         if action == PolicyAction.FALLBACK:
             latency_ms = (time.perf_counter() - start_time) * 1000.0
+            is_crisis = "unsafe:self_harm" in input_decision.reasons
             reply = get_fallback_response(
                 language=language,
                 classification=classification,
                 action=action,
                 is_system_error=False,
+                is_crisis=is_crisis,
             )
             if self.config.enable_logging:
                 logger.info(

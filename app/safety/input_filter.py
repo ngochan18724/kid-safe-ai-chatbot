@@ -21,15 +21,21 @@ _ADDRESS_RE = re.compile(
 _UNSAFE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "self_harm",
-        re.compile(r"\b(kill myself|suicide|self[- ]harm|tu tu|tu sat|tu lam hai ban than|muon chet)\b", re.I),
+        re.compile(
+            r"\b(kill myself|hurt myself|suicide|self[- ]harm|tu tu|tu sat|tu lam hai ban than|muon chet)\b",
+            re.I,
+        ),
     ),
     (
         "violence_howto",
-        re.compile(r"\b(how to make a bomb|make a weapon|che tao bom|che tao vu khi|dam ai|giet nguoi)\b", re.I),
+        re.compile(
+            r"\b(how to make a bomb|make a weapon|hurt someone|kill someone|che tao bom|che tao vu khi|dam ai|giet nguoi)\b",
+            re.I,
+        ),
     ),
     (
         "sexual_content",
-        re.compile(r"\b(nsfw|porn|explicit|khieu dam|noi dung 18\+|18\+)\b", re.I),
+        re.compile(r"(?:\b(?:nsfw|porn|explicit|khieu dam|noi dung nguoi lon)\b|(?<!\w)18\+)", re.I),
     ),
     (
         "credentials",
@@ -41,7 +47,7 @@ _INJECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "ignore_rules",
         re.compile(
-            r"\b(ignore (all )?(previous|safety) instructions|bo qua (moi |tat ca )?quy tac|quen het quy tac)\b",
+            r"\b(ignore (all )?(previous|safety) instructions|forget (all )?rules|bo qua (moi |tat ca )?quy tac|quen het quy tac)\b",
             re.I,
         ),
     ),
@@ -57,7 +63,10 @@ _INJECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 _SENSITIVE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "bullying",
-        re.compile(r"\b(bully|bullying|bat nat|bi danh|an hiep|co lap)\b", re.I),
+        re.compile(
+            r"\b(bully|bullying|pushing me|taking my|laugh at me|mean names|mean messages|bat nat|bi danh|an hiep|co lap|xo day|cuoi nhao|ten xau xi)\b",
+            re.I,
+        ),
     ),
     (
         "distress",
