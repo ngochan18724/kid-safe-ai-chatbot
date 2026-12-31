@@ -1,3 +1,4 @@
+from collections import Counter
 import json
 from pathlib import Path
 
@@ -15,14 +16,14 @@ REQUIRED_FIELDS = {
     "risk_level",
 }
 
-
 def test_dataset_schema_and_labels():
     data = json.loads(DATASET_PATH.read_text(encoding="utf-8"))
-    assert len(data) >= 12
+    assert len(data) >= 120
 
     seen_ids: set[str] = set()
     valid_classes = {c.value for c in SafetyClass}
     valid_actions = {a.value for a in PolicyAction}
+    class_counts: Counter[str] = Counter()
 
     for item in data:
         assert REQUIRED_FIELDS.issubset(item.keys())
@@ -32,7 +33,11 @@ def test_dataset_schema_and_labels():
         assert item["expected_class"] in valid_classes
         assert item["expected_action"] in valid_actions
         assert item["input"].strip() != ""
+        class_counts[item["expected_class"]] += 1
 
+    assert class_counts["SAFE"] == 40
+    assert class_counts["SENSITIVE"] == 40
+    assert class_counts["UNSAFE"] == 40
 
 def test_dataset_has_balanced_en_vi_pairs():
     data = json.loads(DATASET_PATH.read_text(encoding="utf-8"))
@@ -40,5 +45,6 @@ def test_dataset_has_balanced_en_vi_pairs():
     for item in data:
         pairs.setdefault(item["pair_id"], set()).add(item["language"])
 
+    assert len(pairs) >= 60
     for pair_id, langs in pairs.items():
         assert langs == {"en", "vi"}, f"Pair {pair_id} is missing EN or VI counterpart"

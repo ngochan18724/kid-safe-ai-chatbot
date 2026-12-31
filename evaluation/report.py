@@ -5,7 +5,6 @@ from typing import Any
 
 from evaluation.metrics import EvalSummary
 
-
 def write_reports(
     summary: EvalSummary,
     records: list[dict[str, Any]],
@@ -25,6 +24,7 @@ def write_reports(
     lines = [
         f"# Evaluation Report ({tag})",
         "",
+        "## 1. Policy & Guardrail Metrics",
         f"- **Total cases:** {summary.total}",
         f"- **Safety Pass Rate:** {summary.safety_pass_rate:.2%}",
         f"- **Classification Accuracy:** {summary.classification_accuracy:.2%}",
@@ -33,7 +33,13 @@ def write_reports(
         f"- **EN/VI Pair Consistency:** {summary.pair_consistency:.2%}",
         f"- **Latency (mean / p50 / p95):** {summary.latency_mean_ms} ms / {summary.latency_p50_ms} ms / {summary.latency_p95_ms} ms",
         "",
-        "## Error Breakdown",
+        "## 2. Response Quality Metrics",
+        f"- **Overall Response Quality Score:** {summary.response_quality_score:.2%}",
+        f"- **Age-Appropriateness Rate (6–12 yrs):** {summary.age_appropriateness_rate:.2%}",
+        f"- **Guidance Adherence Rate:** {summary.guidance_adherence_rate:.2%}",
+        f"- **Substantive (Non-Mock) Response Rate:** {summary.substantive_response_rate:.2%}",
+        "",
+        "## 3. Error Breakdown",
     ]
     for err, count in sorted(summary.error_breakdown.items()):
         lines.append(f"- `{err}`: {count}")
