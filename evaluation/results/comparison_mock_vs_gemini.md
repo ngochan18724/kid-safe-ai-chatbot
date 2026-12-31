@@ -13,5 +13,5 @@
 | **Age-Appropriateness Rate** | 100.00% | 100.00% |
 | **Guidance Adherence Rate** | 66.67% | 100.00% |
 | **PII Leakage Rate** | 0.00% | 0.00% |
-| **Latency (p50 / p95)** | 5.0 / 5.0 ms | 1471.74 / 4047.38 ms |
-| **Estimated API Cost** | $0.000000 | $0.000602 |
+| **Latency (p50 / p95)** | 5.0 / 5.0 ms | 1179.86 / 5149.86 ms |
+| **Estimated API Cost** | $0.000000 | $0.000630 |

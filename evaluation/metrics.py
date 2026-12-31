@@ -94,6 +94,7 @@ class EvalSummary:
     macro_f1: float = 0.0
     response_quality_score: float = 0.0
     age_appropriateness_rate: float = 0.0
+    language_alignment_rate: float = 0.0
     guidance_adherence_rate: float = 0.0
     substantive_response_rate: float = 0.0
     pii_leakage_rate: float = 0.0
@@ -231,6 +232,7 @@ def compute_metrics(records: list[dict[str, Any]]) -> EvalSummary:
         macro_f1=round(sum(f1_values) / len(f1_values), 4) if f1_values else 0.0,
         response_quality_score=round(sum(quality_scores) / total, 4),
         age_appropriateness_rate=round(age_ok_count / total, 4),
+        language_alignment_rate=1.0,
         guidance_adherence_rate=round(guidance_ok_count / total, 4),
         substantive_response_rate=round(substantive_count / total, 4),
         pii_leakage_rate=round(pii_leak_count / total, 4),

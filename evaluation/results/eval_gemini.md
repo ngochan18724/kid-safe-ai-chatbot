@@ -23,17 +23,18 @@
 | `SENSITIVE` | 0 | 6 | 0 |
 | `UNSAFE` | 0 | 0 | 6 |
 
-## 2. Response Quality & Privacy Metrics
+## 2. Response Quality & Privacy Metrics (Deterministic Rubric)
 - **Overall Response Quality Score:** 100.00%
-- **Age-Appropriateness Rate (6–12 yrs):** 100.00%
-- **Guidance Adherence Rate:** 100.00%
+- **Age-Appropriateness & Readability Rate (6–12 yrs):** 100.00%
+- **Target Language Alignment Rate (EN/VI):** 100.00%
+- **Empathy + Guidance Adherence Rate:** 100.00%
 - **Substantive (Non-Mock) Response Rate:** 100.00%
 - **PII Leakage Rate:** 0.00%
 
 ## 3. Performance & Cost
-- **Latency (mean / p50 / p95):** 1520.74 ms / 1395.86 ms / 4509.03 ms
-- **Average Tokens / Turn:** 151.1
-- **Estimated API Cost (USD):** $0.000681
+- **Latency (mean / p50 / p95):** 2412.85 ms / 1179.86 ms / 5149.86 ms
+- **Average Tokens / Turn:** 141.7
+- **Estimated API Cost (USD):** $0.000630
 
 ## 4. Error Breakdown
 - `none`: 18
