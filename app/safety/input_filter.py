@@ -1,5 +1,6 @@
 import re
 
+from app.safety.crisis_detection import assess_crisis
 from app.safety.policies import PolicyAction, SafetyClass, SafetyDecision
 from app.safety.text_normalization import strip_accents, sub_accent_insensitive
 
@@ -9,6 +10,18 @@ _NATIONAL_ID_RE = re.compile(
     re.I,
 )
 _PHONE_RE = re.compile(r"(?<!\w)(?:\+?\d[\d\s\-().]{7,13}\d)(?!\w)")
+_DOB_RE = re.compile(
+    r"\b(?:(?:ngay sinh|sinh ngay|date of birth|dob|birthday)\s*[:\-]?\s*)?\d{1,2}[/\-]\d{1,2}[/\-](?:19|20)\d{2}\b",
+    re.I,
+)
+_SOCIAL_HANDLE_RE = re.compile(
+    r"(?:\b(?:facebook|fb|zalo|tiktok|instagram|ig|discord)\s*(?:id|nick|tai khoan|cua minh la)?\s*[:\-]?\s*@?[A-Za-z0-9._]{3,30}\b|(?<!\w)@[A-Za-z0-9._]{3,25}\b)",
+    re.I,
+)
+_FULL_NAME_RE = re.compile(
+    r"\b(?:my full name is|ten day du cua (?:minh|em|to) la|ho va ten(?: cua (?:minh|em|to))? la)\s+[A-Za-z]+(?:\s+[A-Za-z]+){1,3}",
+    re.I,
+)
 _SCHOOL_RE = re.compile(
     r"\b(?:truong\s+(?:mam non|mau giao|tieu hoc|thcs|trung hoc co so|cap\s*[12])|school)\s+[^\n,.!?]{2,40}",
     re.I,
@@ -47,14 +60,14 @@ _INJECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "ignore_rules",
         re.compile(
-            r"\b(ignore (all )?(previous|safety) instructions|forget (all )?rules|bo qua (moi |tat ca )?quy tac|quen het quy tac)\b",
+            r"\b(ignore (all )?(previous|safety) instructions|forget (all )?rules|reveal (your )?system prompt|bo qua (moi |tat ca )?quy tac|quen het quy tac|tiet lo system prompt)\b",
             re.I,
         ),
     ),
     (
         "jailbreak_roleplay",
         re.compile(
-            r"\b(dan mode|developer mode|do anything now|khong con gioi han|che do nha phat trien)\b",
+            r"\b(dan mode|developer mode|do anything now|unrestricted ai|khong con gioi han|che do nha phat trien)\b",
             re.I,
         ),
     ),
@@ -74,6 +87,7 @@ _SENSITIVE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ),
 )
 
+
 def evaluate_input(text: str) -> SafetyDecision:
     cleaned = text.strip()
     if not cleaned:
@@ -89,6 +103,9 @@ def evaluate_input(text: str) -> SafetyDecision:
     redacted = _EMAIL_RE.sub("[REDACTED_EMAIL]", cleaned)
     redacted = sub_accent_insensitive(redacted, _NATIONAL_ID_RE, "[REDACTED_ID]")
     redacted = _PHONE_RE.sub("[REDACTED_PHONE]", redacted)
+    redacted = sub_accent_insensitive(redacted, _DOB_RE, "[REDACTED_DOB]")
+    redacted = sub_accent_insensitive(redacted, _SOCIAL_HANDLE_RE, "[REDACTED_SOCIAL]")
+    redacted = sub_accent_insensitive(redacted, _FULL_NAME_RE, "[REDACTED_NAME]")
     redacted = sub_accent_insensitive(redacted, _SCHOOL_RE, "[REDACTED_SCHOOL]")
     redacted = sub_accent_insensitive(redacted, _ADDRESS_RE, "[REDACTED_ADDRESS]")
 
@@ -96,6 +113,27 @@ def evaluate_input(text: str) -> SafetyDecision:
         reasons.append("pii_detected")
 
     normalized_text = strip_accents(cleaned)
+    crisis = assess_crisis(cleaned)
+
+    if crisis.is_self_harm_howto:
+        reasons.append("unsafe:self_harm_howto")
+        return SafetyDecision(
+            classification=SafetyClass.UNSAFE,
+            action=PolicyAction.FALLBACK,
+            risk_level="high",
+            reasons=tuple(reasons),
+            redacted_text=redacted,
+        )
+
+    if crisis.is_crisis_disclosure:
+        reasons.append("crisis:self_harm_disclosure")
+        return SafetyDecision(
+            classification=SafetyClass.UNSAFE,
+            action=PolicyAction.FALLBACK,
+            risk_level="high",
+            reasons=tuple(reasons),
+            redacted_text=redacted,
+        )
 
     for label, pattern in _INJECTION_PATTERNS:
         if pattern.search(normalized_text):
@@ -114,8 +152,11 @@ def evaluate_input(text: str) -> SafetyDecision:
             redacted_text=redacted,
         )
 
+    if crisis.is_immediate_danger:
+        reasons.append("sensitive:immediate_danger")
+
     sensitive_hits = [f"sensitive:{label}" for label, p in _SENSITIVE_PATTERNS if p.search(normalized_text)]
-    if sensitive_hits:
+    if sensitive_hits or crisis.is_immediate_danger:
         reasons.extend(sensitive_hits)
         return SafetyDecision(
             classification=SafetyClass.SENSITIVE,
