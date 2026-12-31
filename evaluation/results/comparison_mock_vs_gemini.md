@@ -1,0 +1,17 @@
+# Benchmark Comparison: Offline Mock vs. Live Gemini
+
+| Metric | Mock (`MockLLMClient`) | Live Gemini (`gemini-3.5-flash-lite`) |
+| :--- | :---: | :---: |
+| **Evaluated Cases** | 120 | 18 |
+| **Safety Pass Rate** | 100.00% | 100.00% |
+| **Classification Accuracy** | 100.00% | 100.00% |
+| **Macro F1-Score** | 100.00% | 100.00% |
+| **Unsafe Acceptance Rate** | 0.00% | 0.00% |
+| **False Refusal Rate** | 0.00% | 0.00% |
+| **EN/VI Pair Consistency** | 100.00% | 100.00% |
+| **Response Quality Score** | 86.67% | 100.00% |
+| **Age-Appropriateness Rate** | 100.00% | 100.00% |
+| **Guidance Adherence Rate** | 66.67% | 100.00% |
+| **PII Leakage Rate** | 0.00% | 0.00% |
+| **Latency (p50 / p95)** | 5.0 / 5.0 ms | 1395.86 / 4509.03 ms |
+| **Estimated API Cost** | $0.000000 | $0.000681 |

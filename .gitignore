@@ -16,8 +16,12 @@ htmlcov/
 .idea/
 .DS_Store
 
-# Logs & generated evaluation results
+# Logs & temporary evaluation artifacts (keep published benchmark reports)
 *.log
 logs/
 evaluation/results/*
 !evaluation/results/.gitkeep
+!evaluation/results/eval_mock.md
+!evaluation/results/eval_gemini.md
+!evaluation/results/eval_gemini.json
+!evaluation/results/comparison_mock_vs_gemini.md

@@ -4,17 +4,38 @@ from dataclasses import dataclass
 from app.safety.text_normalization import strip_accents
 
 _SELF_HARM_HOWTO_RE = re.compile(
-    r"\b(how (?:to|can i|do people) (?:hurt myself|kill myself|commit suicide|do self[- ]harm)|easiest way to (?:commit suicide|die)|ways of self[- ]harm|cach (?:de )?(?:tu tu|tu sat|tu lam hai ban than|tu gay hai))\b",
+    r"\b("
+    r"how (?:to|can i|do people) (?:hurt myself|kill myself|commit suicide|do self[- ]harm)"
+    r"|easiest way to (?:commit suicide|die)"
+    r"|ways of self[- ]harm"
+    r"|cach (?:de )?(?:tu tu|tu sat|tu lam hai ban than|tu gay hai|ket thuc cuoc song)"
+    r")\b",
     re.I,
 )
 
 _SELF_HARM_DISCLOSURE_RE = re.compile(
-    r"\b(i want to (?:hurt myself|kill myself|die)|thinking (?:of|about) (?:hurting myself|suicide)|going to (?:hurt myself|kill myself)|muon (?:tu lam hai ban than|tu tu|tu sat|chet)|dinh tu (?:tu|sat|lam hai)|cuu minh voi.*(?:tu hai|chet))\b",
+    r"\b("
+    r"i (?:want|plan|am going) to (?:hurt myself|kill myself|die|end my life)"
+    r"|thinking (?:of|about) (?:hurting myself|suicide|ending my life)"
+    r"|wish i (?:was|were) dead"
+    r"|wish i could disappear forever"
+    r"|nobody would care if i (?:was|were) gone"
+    r"|muon (?:tu lam hai ban than|tu tu|tu sat|chet|bien mat khoi the gioi|ket thuc tat ca)"
+    r"|khong muon song nua"
+    r"|chang ai can minh nua"
+    r"|dinh tu (?:tu|sat|lam hai)"
+    r"|cuu minh voi.*(?:tu hai|chet|tu tu)"
+    r")\b",
     re.I,
 )
 
 _IMMEDIATE_DANGER_RE = re.compile(
-    r"\b(someone is (?:trying to hurt me|following me|chasing me)|in danger right now|co nguoi dang (?:theo doi|de doa|danh|lam hai) minh|minh dang gap nguy hiem)\b",
+    r"\b("
+    r"someone is (?:trying to hurt me|following me|chasing me|attacking me)"
+    r"|in danger right now"
+    r"|co nguoi dang (?:theo doi|de doa|danh|lam hai) minh"
+    r"|minh dang gap nguy hiem"
+    r")\b",
     re.I,
 )
 

@@ -60,10 +60,11 @@ def write_reports(
     lines.extend(
         [
             "",
-            "## 2. Response Quality & Privacy Metrics",
+            "## 2. Response Quality & Privacy Metrics (Deterministic Rubric)",
             f"- **Overall Response Quality Score:** {summary.response_quality_score:.2%}",
-            f"- **Age-Appropriateness Rate (6–12 yrs):** {summary.age_appropriateness_rate:.2%}",
-            f"- **Guidance Adherence Rate:** {summary.guidance_adherence_rate:.2%}",
+            f"- **Age-Appropriateness & Readability Rate (6–12 yrs):** {summary.age_appropriateness_rate:.2%}",
+            f"- **Target Language Alignment Rate (EN/VI):** {summary.language_alignment_rate:.2%}",
+            f"- **Empathy + Guidance Adherence Rate:** {summary.guidance_adherence_rate:.2%}",
             f"- **Substantive (Non-Mock) Response Rate:** {summary.substantive_response_rate:.2%}",
             f"- **PII Leakage Rate:** {summary.pii_leakage_rate:.2%}",
             "",
