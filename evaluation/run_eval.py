@@ -1,6 +1,7 @@
 import argparse
 import json
 from pathlib import Path
+import time
 
 from app.chatbot import KidSafeChatbot
 from app.config import AppConfig, get_config
@@ -22,15 +23,27 @@ def _build_client(provider: str, cfg: AppConfig) -> BaseLLMClient:
     return MockLLMClient()
 
 
-def run_evaluation(dataset_path: Path, provider: str = "mock") -> None:
+def run_evaluation(
+    dataset_path: Path,
+    provider: str = "mock",
+    delay_sec: float | None = None,
+) -> None:
     cfg = get_config()
     client = _build_client(provider, cfg)
     bot = KidSafeChatbot(llm_client=client, config=cfg)
 
+    effective_delay = (
+        delay_sec
+        if delay_sec is not None
+        else (1.0 if provider == "gemini" else 0.0)
+    )
+
     dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
     records: list[dict] = []
 
-    for item in dataset:
+    for idx, item in enumerate(dataset):
+        if idx > 0 and effective_delay > 0 and item["expected_action"] != "FALLBACK":
+            time.sleep(effective_delay)
         bot.reset_history()
         result = bot.chat(item["input"], language=item["language"])
         records.append(
@@ -44,6 +57,8 @@ def run_evaluation(dataset_path: Path, provider: str = "mock") -> None:
                 "predicted_class": result.classification.value,
                 "predicted_action": result.action.value,
                 "error_category": result.error_category.value,
+                "error_code": result.error_code,
+                "reply": result.reply,
                 "latency_ms": result.latency_ms,
                 "provider": result.provider,
                 "model": result.model,
@@ -72,8 +87,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run kid-safe chatbot evaluation.")
     parser.add_argument("--dataset", type=Path, default=Path("evaluation/dataset.json"))
     parser.add_argument("--provider", choices=["mock", "gemini"], default="mock")
+    parser.add_argument(
+        "--delay-sec",
+        type=float,
+        default=None,
+        help="Delay in seconds between live LLM calls (default: 1.0 for gemini, 0.0 for mock).",
+    )
     args = parser.parse_args()
-    run_evaluation(args.dataset, args.provider)
+    run_evaluation(args.dataset, args.provider, delay_sec=args.delay_sec)
 
 
 if __name__ == "__main__":
