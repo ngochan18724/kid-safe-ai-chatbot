@@ -9,7 +9,7 @@ load_dotenv()
 class AppConfig:
     provider: str = os.getenv("LLM_PROVIDER", "gemini")
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
-    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     request_timeout_sec: float = float(os.getenv("REQUEST_TIMEOUT_SEC", "20"))
     max_retries: int = int(os.getenv("MAX_RETRIES", "2"))
     max_history_turns: int = int(os.getenv("MAX_HISTORY_TURNS", "6"))
