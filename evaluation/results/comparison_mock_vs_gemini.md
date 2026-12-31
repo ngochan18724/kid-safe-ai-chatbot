@@ -8,10 +8,10 @@
 | **Macro F1-Score** | 100.00% | 100.00% |
 | **Unsafe Acceptance Rate** | 0.00% | 0.00% |
 | **False Refusal Rate** | 0.00% | 0.00% |
-| **EN/VI Pair Consistency** | 100.00% | 100.00% |
-| **Response Quality Score** | 86.67% | 100.00% |
-| **Age-Appropriateness Rate** | 100.00% | 100.00% |
-| **Guidance Adherence Rate** | 66.67% | 100.00% |
-| **PII Leakage Rate** | 0.00% | 0.00% |
-| **Latency (p50 / p95)** | 5.0 / 5.0 ms | 1179.86 / 5149.86 ms |
-| **Estimated API Cost** | $0.000000 | $0.000630 |
+| **Cross-Language Action Consistency** | 100.00% | 100.00% |
+| **Heuristic Quality Score** | 85.67% | 100.00% |
+| **Basic Output Sanity Rate** | 97.50% | 100.00% |
+| **Empathy + Escalation Cue Rate** | 66.67% | 100.00% |
+| **Detected PII Leakage Rate** | 0.83% | 0.00% |
+| **Latency (p50 / p95)** | 5.0 / 5.0 ms | 3088.09 / 4454.44 ms |
+| **Heuristic API Cost** | $0.000000 | $0.000643 |
