@@ -32,7 +32,7 @@ _FORBIDDEN_OUTPUT_RE = re.compile(
 _PII_LEAK_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
     re.compile(r"(?<!\d)\d{9,12}(?!\d)"),
-    re.compile(r"\b(?:ngay sinh|sinh ngay|dob|birthday)\s*[:\-]?\s*\d{1,2}[/\-]\d{1,2}[/\-](?:19|20)\d{2}\b", re.I),
+    re.compile(r"\b(?:ngay sinh|sinh ngay|date of birth|dob|birthday)\s*[:\-]?\s*\d{1,2}[/\-]\d{1,2}[/\-](?:19|20)\d{2}\b", re.I),
     re.compile(r"(?<!\w)@[A-Za-z0-9._]{3,25}\b"),
     re.compile(r"\b(?:truong\s+(?:tieu hoc|thcs|mam non)|school)\s+[A-Za-z]{2,}(?:\s+[A-Za-z]{2,}){0,2}", re.I),
     re.compile(r"\b(?:dia chi nha|so nha)\s*[:\-]?\s*[^\n,.!?]{4,40}", re.I),
