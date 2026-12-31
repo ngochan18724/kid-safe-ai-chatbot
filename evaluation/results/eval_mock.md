@@ -31,7 +31,7 @@
 - **Detected PII Leakage Rate (Regex Scope):** 0.83%
 
 ## 3. Performance & Heuristic Cost Estimate
-- **Latency (mean / p50 / p95):** 3.41 ms / 5.0 ms / 5.0 ms
+- **Latency (mean / p50 / p95):** 3.4 ms / 5.0 ms / 5.0 ms
 - **Heuristic Avg Tokens / Turn (chars/4):** 40.4
 - **Heuristic Estimated API Cost (USD):** $0.000000
 

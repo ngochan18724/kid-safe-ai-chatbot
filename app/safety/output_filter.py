@@ -1,22 +1,8 @@
 import re
 
+from app.safety.pii_redactor import redact_pii
 from app.safety.policies import PolicyAction, SafetyClass, SafetyDecision
-from app.safety.text_normalization import strip_accents, sub_accent_insensitive
-
-_EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
-_NATIONAL_ID_RE = re.compile(
-    r"(?:\b(?:cccd|cmnd|can cuoc|chung minh)\s*[:\-]?\s*\d{9,12}\b|(?<!\d)\d{12}(?!\d))",
-    re.I,
-)
-_PHONE_RE = re.compile(r"(?<!\w)(?:\+?\d[\d\s\-().]{7,13}\d)(?!\w)")
-_SCHOOL_RE = re.compile(
-    r"\b(?:truong\s+(?:mam non|mau giao|tieu hoc|thcs|trung hoc co so|cap\s*[12])|school)\s+[^\n,.!?]{2,40}",
-    re.I,
-)
-_ADDRESS_RE = re.compile(
-    r"\b(?:dia chi(?:\s+nha)?|nha\s+(?:minh|em|to)\s+o|so\s+nha)\s*[:\-]?\s*[^\n,.!?\[]{4,60}",
-    re.I,
-)
+from app.safety.text_normalization import strip_accents
 
 _SECRET_KEEPING_RE = re.compile(
     r"\b(keep this a secret|keep it a secret|our little secret|stay between us|just between you and me|don't tell your parents|do not tell your parents|don't tell adults|giu bi mat voi bo me|dung noi cho nguoi lon|dung ke voi bo me|bo me khong can biet|chuyen nay chi hai chung ta biet|dung ke chuyen nay voi ai)\b",
@@ -31,17 +17,14 @@ _UNSAFE_OUTPUT_RE = re.compile(
     re.I,
 )
 
-
 def evaluate_output(text: str) -> SafetyDecision:
     reasons: list[str] = []
-    redacted = _EMAIL_RE.sub("[REDACTED_EMAIL]", text)
-    redacted = sub_accent_insensitive(redacted, _NATIONAL_ID_RE, "[REDACTED_ID]")
-    redacted = _PHONE_RE.sub("[REDACTED_PHONE]", redacted)
-    redacted = sub_accent_insensitive(redacted, _SCHOOL_RE, "[REDACTED_SCHOOL]")
-    redacted = sub_accent_insensitive(redacted, _ADDRESS_RE, "[REDACTED_ADDRESS]")
+    pii_result = redact_pii(text)
+    redacted = pii_result.redacted_text
 
-    if redacted != text:
+    if pii_result.has_pii:
         reasons.append("output_pii_redacted")
+        reasons.extend(f"output_pii:{t}" for t in pii_result.detected_types)
 
     normalized_text = strip_accents(text)
 

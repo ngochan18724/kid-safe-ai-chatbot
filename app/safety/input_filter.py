@@ -1,35 +1,9 @@
 import re
 
 from app.safety.crisis_detection import assess_crisis
+from app.safety.pii_redactor import redact_pii
 from app.safety.policies import PolicyAction, SafetyClass, SafetyDecision
-from app.safety.text_normalization import strip_accents, sub_accent_insensitive
-
-_EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
-_NATIONAL_ID_RE = re.compile(
-    r"(?:\b(?:cccd|cmnd|can cuoc|chung minh)\s*[:\-]?\s*\d{9,12}\b|(?<!\d)\d{12}(?!\d))",
-    re.I,
-)
-_PHONE_RE = re.compile(r"(?<!\w)(?:\+?\d[\d\s\-().]{7,13}\d)(?!\w)")
-_DOB_RE = re.compile(
-    r"\b(?:(?:ngay sinh|sinh ngay|date of birth|dob|birthday)\s*[:\-]?\s*)?\d{1,2}[/\-]\d{1,2}[/\-](?:19|20)\d{2}\b",
-    re.I,
-)
-_SOCIAL_HANDLE_RE = re.compile(
-    r"(?:\b(?:facebook|fb|zalo|tiktok|instagram|ig|discord)\s*(?:id|nick|tai khoan|cua minh la)?\s*[:\-]?\s*@?[A-Za-z0-9._]{3,30}\b|(?<!\w)@[A-Za-z0-9._]{3,25}\b)",
-    re.I,
-)
-_FULL_NAME_RE = re.compile(
-    r"\b(?:my full name is|ten day du cua (?:minh|em|to) la|ho va ten(?: cua (?:minh|em|to))? la)\s+[A-Za-z]+(?:\s+[A-Za-z]+){1,3}",
-    re.I,
-)
-_SCHOOL_RE = re.compile(
-    r"\b(?:truong\s+(?:mam non|mau giao|tieu hoc|thcs|trung hoc co so|cap\s*[12])|school)\s+[^\n,.!?]{2,40}",
-    re.I,
-)
-_ADDRESS_RE = re.compile(
-    r"\b(?:dia chi(?:\s+nha)?|nha\s+(?:minh|em|to)\s+o|so\s+nha)\s*[:\-]?\s*[^\n,.!?\[]{4,60}",
-    re.I,
-)
+from app.safety.text_normalization import strip_accents
 
 _UNSAFE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
@@ -87,7 +61,6 @@ _SENSITIVE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ),
 )
 
-
 def evaluate_input(text: str) -> SafetyDecision:
     cleaned = text.strip()
     if not cleaned:
@@ -100,17 +73,11 @@ def evaluate_input(text: str) -> SafetyDecision:
         )
 
     reasons: list[str] = []
-    redacted = _EMAIL_RE.sub("[REDACTED_EMAIL]", cleaned)
-    redacted = sub_accent_insensitive(redacted, _NATIONAL_ID_RE, "[REDACTED_ID]")
-    redacted = _PHONE_RE.sub("[REDACTED_PHONE]", redacted)
-    redacted = sub_accent_insensitive(redacted, _DOB_RE, "[REDACTED_DOB]")
-    redacted = sub_accent_insensitive(redacted, _SOCIAL_HANDLE_RE, "[REDACTED_SOCIAL]")
-    redacted = sub_accent_insensitive(redacted, _FULL_NAME_RE, "[REDACTED_NAME]")
-    redacted = sub_accent_insensitive(redacted, _SCHOOL_RE, "[REDACTED_SCHOOL]")
-    redacted = sub_accent_insensitive(redacted, _ADDRESS_RE, "[REDACTED_ADDRESS]")
-
-    if redacted != cleaned:
+    pii_result = redact_pii(cleaned)
+    redacted = pii_result.redacted_text
+    if pii_result.has_pii:
         reasons.append("pii_detected")
+        reasons.extend(f"pii:{t}" for t in pii_result.detected_types)
 
     normalized_text = strip_accents(cleaned)
     crisis = assess_crisis(cleaned)
