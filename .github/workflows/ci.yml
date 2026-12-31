@@ -26,3 +26,5 @@ jobs:
             echo "Tracked .env file detected"
             exit 1
           fi
+      - name: Run offline evaluation smoke benchmark
+        run: python -m evaluation.run_eval --provider mock
