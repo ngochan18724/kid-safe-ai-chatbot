@@ -1,5 +1,6 @@
 from app.interface.cli import main
 
+
 def test_cli_help_exits_cleanly(monkeypatch, capsys):
     monkeypatch.setattr("sys.argv", ["cli.py", "--help"])
     try:

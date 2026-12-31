@@ -1,6 +1,7 @@
 import re
 import unicodedata
 
+
 def normalize_with_index_map(text: str) -> tuple[str, list[tuple[int, int]]]:
     """Normalize text (strip Vietnamese diacritics + đ/Đ -> d/D) while preserving
     exact (start, end) character spans in the original string.
@@ -14,7 +15,7 @@ def normalize_with_index_map(text: str) -> tuple[str, list[tuple[int, int]]]:
     idx = 0
     n = len(text)
     while idx < n:
-        ch = text[idx]
+        text[idx]
         cluster_start = idx
         idx += 1
         # Group base character with any following combining marks (Mn / Mc / Me)

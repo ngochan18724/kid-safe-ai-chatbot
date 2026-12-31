@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+
 def generate_comparison_report(
     mock_json: Path = Path("evaluation/results/eval_mock.json"),
     gemini_json: Path = Path("evaluation/results/eval_gemini.json"),

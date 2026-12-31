@@ -1,7 +1,7 @@
 import argparse
 import json
-from pathlib import Path
 import time
+from pathlib import Path
 
 from app.chatbot import KidSafeChatbot
 from app.config import AppConfig, get_config
@@ -10,6 +10,7 @@ from app.llm.gemini_client import GeminiLLMClient
 from app.llm.mock_client import MockLLMClient
 from evaluation.metrics import compute_metrics
 from evaluation.report import write_reports
+
 
 def _build_client(provider: str, cfg: AppConfig) -> BaseLLMClient:
     if provider == "gemini":
