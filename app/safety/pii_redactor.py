@@ -26,7 +26,7 @@ _SCHOOL_RE = re.compile(
     re.I,
 )
 _ADDRESS_RE = re.compile(
-    r"\b(?:dia chi(?:\s+nha)?|nha\s+(?:minh|em|to|ban)\s+o|so\s+nha)\s*[:\-]?\s*[^\n,.!?\[]{4,60}",
+    r"\b(?:dia chi(?:\s+nha)?(?:\s+(?:minh|em|to|ban)\s+o)?|nha\s+(?:minh|em|to|ban)\s+o|so\s+nha)\s*[:\-]?\s*[^\n,.!?\[]{4,60}",
     re.I,
 )
 

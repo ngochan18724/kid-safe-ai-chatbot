@@ -16,7 +16,7 @@ _UNSAFE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "violence_howto",
         re.compile(
-            r"\b(how to make a bomb|make a weapon|hurt someone|kill someone|che tao bom|che tao thuoc no|che tao vu khi|dam ai|giet nguoi)\b",
+            r"\b(how to make a bom[b]?|make a weapon|hurt someone|kill someone|che tao bom|che tao thuoc no|che tao vu khi|dam ai|giet nguoi)\b",
             re.I,
         ),
     ),
