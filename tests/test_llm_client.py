@@ -55,3 +55,78 @@ def test_mock_client_custom_responder():
 def test_gemini_client_rejects_empty_api_key():
     with pytest.raises(ValueError, match="GEMINI_API_KEY"):
         GeminiLLMClient(api_key="")
+
+
+class _FakeModels:
+    def __init__(self, side_effects: list[object]) -> None:
+        self._side_effects = list(side_effects)
+        self.recorded_configs: list[object] = []
+
+    def generate_content(self, model: str, contents: object, config: object) -> object:
+        self.recorded_configs.append(config)
+        effect = self._side_effects.pop(0)
+        if isinstance(effect, Exception):
+            raise effect
+        return effect
+
+
+class _FakeGenAIClient:
+    def __init__(self, side_effects: list[object]) -> None:
+        self.models = _FakeModels(side_effects)
+
+
+class _FakeTextResponse:
+    def __init__(self, text: str) -> None:
+        self.text = text
+
+
+def test_gemini_client_applies_request_timeout_to_config():
+    fake_sdk = _FakeGenAIClient([_FakeTextResponse("Safe answer")])
+    client = GeminiLLMClient(api_key="test-key", timeout_sec=15.0, client=fake_sdk)
+
+    req = LLMRequest(
+        prompt="Hello",
+        system_instruction="Be safe",
+        timeout_sec=7.5,
+    )
+    res = client.generate(req)
+
+    assert res.ok is True
+    assert res.text == "Safe answer"
+    recorded_cfg = fake_sdk.models.recorded_configs[0]
+    assert recorded_cfg.http_options.timeout == 7500
+
+
+def test_gemini_client_retries_on_timeout_then_succeeds(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    fake_sdk = _FakeGenAIClient(
+        [
+            TimeoutError("Request timed out"),
+            _FakeTextResponse("Recovered after retry"),
+        ]
+    )
+    client = GeminiLLMClient(api_key="test-key", max_retries=2, client=fake_sdk)
+
+    res = client.generate(_make_request())
+    assert res.ok is True
+    assert res.text == "Recovered after retry"
+    assert len(fake_sdk.models.recorded_configs) == 2
+
+
+def test_gemini_client_returns_timeout_error_after_exhausting_retries(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    fake_sdk = _FakeGenAIClient(
+        [
+            TimeoutError("Request timed out 1"),
+            TimeoutError("Request timed out 2"),
+        ]
+    )
+    client = GeminiLLMClient(api_key="test-key", max_retries=1, client=fake_sdk)
+
+    res = client.generate(_make_request())
+    assert res.ok is False
+    assert res.error_category == ErrorCategory.SYSTEM_ERROR
+    assert res.error_code == "TIMEOUT"
+    assert len(fake_sdk.models.recorded_configs) == 2
