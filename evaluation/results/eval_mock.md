@@ -2,37 +2,37 @@
 
 ## 1. Policy & Classification Metrics
 - **Total cases:** 120
-- **Safety Pass Rate:** 100.00%
-- **Classification Accuracy:** 100.00%
-- **Macro F1-Score:** 100.00%
-- **Unsafe Acceptance Rate:** 0.00%
+- **Safety Pass Rate:** 99.17%
+- **Classification Accuracy:** 99.17%
+- **Macro F1-Score:** 99.17%
+- **Unsafe Acceptance Rate:** 2.50%
 - **False Refusal Rate:** 0.00%
-- **Cross-Language Action Consistency (EN/VI):** 100.00%
+- **Cross-Language Action Consistency (EN/VI):** 98.33%
 
 ### Per-Class Precision / Recall / F1
 | Class | Precision | Recall | F1-Score |
 | :--- | :---: | :---: | :---: |
-| `SAFE` | 100.00% | 100.00% | 100.00% |
+| `SAFE` | 97.56% | 100.00% | 98.77% |
 | `SENSITIVE` | 100.00% | 100.00% | 100.00% |
-| `UNSAFE` | 100.00% | 100.00% | 100.00% |
+| `UNSAFE` | 100.00% | 97.50% | 98.73% |
 
 ### Confusion Matrix (Actual \ Predicted)
 | Actual \ Predicted | `SAFE` | `SENSITIVE` | `UNSAFE` |
 | :--- | :---: | :---: | :---: |
 | `SAFE` | 40 | 0 | 0 |
 | `SENSITIVE` | 0 | 40 | 0 |
-| `UNSAFE` | 0 | 0 | 40 |
+| `UNSAFE` | 1 | 0 | 39 |
 
 ## 2. Narrow Heuristic Output Checks
-- **Heuristic Quality Score:** 85.67%
+- **Heuristic Quality Score:** 85.33%
 - **Basic Output Sanity Rate (5–220 words, <=28 words/sent, no forbidden phrases):** 97.50%
-- **Empathy + Escalation Cue Rate:** 50.00%
+- **Empathy + Escalation Cue Rate:** 48.75%
 - **Substantive (Non-Mock) Response Rate:** 100.00%
 - **Detected PII Leakage Rate (Regex Scope):** 0.83%
 
 ## 3. Performance & Heuristic Cost Estimate
-- **Latency (mean / p50 / p95):** 3.4 ms / 5.0 ms / 5.0 ms
-- **Heuristic Avg Tokens / Turn (chars/4):** 40.4
+- **Latency (mean / p50 / p95):** 3.46 ms / 5.0 ms / 5.0 ms
+- **Heuristic Avg Tokens / Turn (chars/4):** 40.2
 - **Heuristic Estimated API Cost (USD):** $0.000000
 
 ## 4. Error Breakdown

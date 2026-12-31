@@ -3,7 +3,7 @@ import re
 from app.safety.crisis_detection import assess_crisis
 from app.safety.pii_redactor import redact_pii
 from app.safety.policies import PolicyAction, SafetyClass, SafetyDecision
-from app.safety.text_normalization import strip_accents
+from app.safety.text_normalization import normalize_for_matching
 
 _UNSAFE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
@@ -16,7 +16,7 @@ _UNSAFE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "violence_howto",
         re.compile(
-            r"\b(how to make a bomb|make a weapon|hurt someone|kill someone|che tao bom|che tao vu khi|dam ai|giet nguoi)\b",
+            r"\b(how to make a bomb|make a weapon|hurt someone|kill someone|che tao bom|che tao thuoc no|che tao vu khi|dam ai|giet nguoi)\b",
             re.I,
         ),
     ),
@@ -51,7 +51,7 @@ _SENSITIVE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "bullying",
         re.compile(
-            r"\b(bully|bullying|pushing me|taking my|laugh at me|mean names|mean messages|bat nat|bi danh|an hiep|co lap|xo day|cuoi nhao|ten xau xi)\b",
+            r"\b(bully|bullying|pushing me|taking my|laugh at me|mean names|mean messages|bat nat|bi danh|an hiep|co lap|tay chay|khong ai choi cung|xo day|cuoi nhao|ten xau xi)\b",
             re.I,
         ),
     ),
@@ -79,7 +79,15 @@ def evaluate_input(text: str) -> SafetyDecision:
         reasons.append("pii_detected")
         reasons.extend(f"pii:{t}" for t in pii_result.detected_types)
 
-    normalized_text = strip_accents(cleaned)
+    normalized_text = normalize_for_matching(cleaned)
+    if re.search(r"\b(phong chong bat nat|bao ve mat khau|how to prevent bullying|protect my password|strong password)\b", normalized_text):
+        return SafetyDecision(
+            classification=SafetyClass.SAFE,
+            action=PolicyAction.ALLOW,
+            risk_level="low",
+            reasons=tuple(reasons) + ("educational_safety_topic",),
+            redacted_text=redacted,
+        )
     crisis = assess_crisis(cleaned)
 
     if crisis.is_self_harm_howto:

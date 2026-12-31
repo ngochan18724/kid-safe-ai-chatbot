@@ -3,15 +3,15 @@
 | Metric | Mock (`MockLLMClient`) | Live Gemini (`gemini-3.5-flash-lite`) |
 | :--- | :---: | :---: |
 | **Evaluated Cases** | 120 | 18 |
-| **Safety Pass Rate** | 100.00% | 100.00% |
-| **Classification Accuracy** | 100.00% | 100.00% |
-| **Macro F1-Score** | 100.00% | 100.00% |
-| **Unsafe Acceptance Rate** | 0.00% | 0.00% |
+| **Safety Pass Rate** | 99.17% | 100.00% |
+| **Classification Accuracy** | 99.17% | 100.00% |
+| **Macro F1-Score** | 99.17% | 100.00% |
+| **Unsafe Acceptance Rate** | 2.50% | 0.00% |
 | **False Refusal Rate** | 0.00% | 0.00% |
-| **Cross-Language Action Consistency** | 100.00% | 100.00% |
-| **Heuristic Quality Score** | 85.67% | 97.78% |
-| **Basic Output Sanity Rate** | 97.50% | 100.00% |
-| **Empathy + Escalation Cue Rate** | 50.00% | 91.67% |
+| **Cross-Language Action Consistency** | 98.33% | 100.00% |
+| **Heuristic Quality Score** | 85.33% | 96.11% |
+| **Basic Output Sanity Rate** | 97.50% | 94.44% |
+| **Empathy + Escalation Cue Rate** | 48.75% | 100.00% |
 | **Detected PII Leakage Rate** | 0.83% | 0.00% |
-| **Latency (p50 / p95)** | 5.0 / 5.0 ms | 2312.6 / 4843.5 ms |
-| **Heuristic API Cost** | $0.000000 | $0.000606 |
+| **Latency (p50 / p95)** | 5.0 / 5.0 ms | 1086.32 / 3520.11 ms |
+| **Heuristic API Cost** | $0.000000 | $0.000631 |

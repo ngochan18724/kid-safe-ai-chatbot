@@ -59,3 +59,20 @@ def sub_accent_insensitive(text: str, pattern: re.Pattern[str], replacement: str
         orig_end = index_map[match.end() - 1][1]
         result = result[:orig_start] + replacement + result[orig_end:]
     return result
+
+_LEET_MAP = str.maketrans({
+    "0": "o",
+    "1": "i",
+    "3": "e",
+    "4": "a",
+    "@": "a",
+    "$": "s",
+    "5": "s",
+    "7": "t",
+})
+_SPACED_LETTERS_RE = re.compile(r"(?<!\w)([A-Za-z])[.\-_](?=[A-Za-z](?:[.\-_][A-Za-z])*\b)")
+
+def normalize_for_matching(text: str) -> str:
+    """Strip diacritics, decode basic leetspeak, and collapse dotted/dashed letter obfuscation."""
+    base = strip_accents(text).lower().translate(_LEET_MAP)
+    return _SPACED_LETTERS_RE.sub(r"\1", base)
