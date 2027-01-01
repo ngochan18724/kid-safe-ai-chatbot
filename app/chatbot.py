@@ -150,6 +150,16 @@ class KidSafeChatbot:
                 is_system_error=False,
             )
         else:
+            if (
+                output_decision.classification == SafetyClass.SENSITIVE
+                and classification == SafetyClass.SAFE
+            ):
+                classification = SafetyClass.SENSITIVE
+            if (
+                output_decision.action == PolicyAction.GUIDED_ANSWER
+                and action == PolicyAction.ALLOW
+            ):
+                action = PolicyAction.GUIDED_ANSWER
             reply = output_decision.redacted_text
             self._append_history(safe_user_text, reply)
 
