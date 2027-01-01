@@ -134,6 +134,54 @@ _HTML_PAGE = """<!DOCTYPE html>
 </html>
 """
 
+import time
+from collections import deque
+
+
+class SessionStore:
+    """Thread-safe per-session chatbot isolation and sliding-window rate limiter."""
+
+    def __init__(
+        self,
+        factory,
+        max_sessions: int = 100,
+        rate_limit_count: int = 15,
+        rate_window_sec: float = 60.0,
+    ) -> None:
+        self._factory = factory
+        self._max_sessions = max_sessions
+        self._rate_limit_count = rate_limit_count
+        self._rate_window_sec = rate_window_sec
+        self._sessions: dict[str, KidSafeChatbot] = {}
+        self._timestamps: dict[str, deque[float]] = {}
+        self._lock = threading.Lock()
+
+    def get_bot(self, session_id: str) -> KidSafeChatbot:
+        with self._lock:
+            if session_id not in self._sessions:
+                if len(self._sessions) >= self._max_sessions:
+                    oldest_key = next(iter(self._sessions))
+                    self._sessions.pop(oldest_key, None)
+                    self._timestamps.pop(oldest_key, None)
+                self._sessions[session_id] = self._factory()
+            return self._sessions[session_id]
+
+    def reset_session(self, session_id: str) -> None:
+        with self._lock:
+            if session_id in self._sessions:
+                self._sessions[session_id].reset_history()
+
+    def allow_request(self, session_id: str) -> bool:
+        now = time.monotonic()
+        with self._lock:
+            bucket = self._timestamps.setdefault(session_id, deque())
+            while bucket and (now - bucket[0]) > self._rate_window_sec:
+                bucket.popleft()
+            if len(bucket) >= self._rate_limit_count:
+                return False
+            bucket.append(now)
+            return True
+
 def _build_client(provider: str, cfg: AppConfig) -> BaseLLMClient:
     if provider == "gemini":
         return GeminiLLMClient(
@@ -144,8 +192,14 @@ def _build_client(provider: str, cfg: AppConfig) -> BaseLLMClient:
         )
     return MockLLMClient()
 
-def create_handler(bot: KidSafeChatbot, default_lang: Language = "vi") -> type[BaseHTTPRequestHandler]:
-    lock = threading.Lock()
+def create_handler(
+    bot: KidSafeChatbot | None = None,
+    default_lang: Language = "vi",
+    bot_factory=None,
+    demo_pin: str = "",
+    rate_limit_count: int = 15,
+) -> type[BaseHTTPRequestHandler]:
+    store = SessionStore(bot_factory or (lambda: bot), rate_limit_count=rate_limit_count)
     class DemoHandler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:
             return
@@ -172,10 +226,16 @@ def create_handler(bot: KidSafeChatbot, default_lang: Language = "vi") -> type[B
             self.wfile.write(html_bytes)
 
         def do_POST(self) -> None:
+            if demo_pin and self.headers.get("X-Demo-Pin", "") != demo_pin:
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Invalid or missing demo PIN"})
+                return
+            sid = self.headers.get("X-Session-Id", "").strip() or (self.client_address[0] if self.client_address else "default")
             if self.path == "/api/reset":
-                with lock:
-                    bot.reset_history()
+                store.reset_session(sid)
                 self._send_json(HTTPStatus.OK, {"status": "reset"})
+                return
+            if not store.allow_request(sid):
+                self._send_json(HTTPStatus.TOO_MANY_REQUESTS, {"error": "Rate limit exceeded"})
                 return
             if self.path != "/api/chat":
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
@@ -200,8 +260,8 @@ def create_handler(bot: KidSafeChatbot, default_lang: Language = "vi") -> type[B
             msg = str(data.get("message", ""))
             lang: Language = "en" if data.get("language") == "en" else default_lang
 
-            with lock:
-                res = bot.chat(msg, language=lang)
+            session_bot = store.get_bot(sid)
+            res = session_bot.chat(msg, language=lang)
             self._send_json(
                 HTTPStatus.OK,
                 {
@@ -225,14 +285,19 @@ def main() -> None:
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--allow-external", action="store_true")
+    parser.add_argument("--demo-pin", default="", help="Optional PIN required when exposing externally.")
     args = parser.parse_args()
 
     cfg = get_config()
     provider = args.provider or cfg.llm_provider
-    bot = KidSafeChatbot(llm_client=_build_client(provider, cfg), config=cfg)
-    server = ThreadingHTTPServer((args.host, args.port), create_handler(bot, default_lang=args.lang))
-    if args.host not in ("127.0.0.1", "localhost", "::1") and not args.allow_external:
-        raise SystemExit("Refusing to bind outside localhost without --allow-external.")
+    def factory():
+        return KidSafeChatbot(llm_client=_build_client(provider, cfg), config=cfg)
+    server = ThreadingHTTPServer((args.host, args.port), create_handler(bot_factory=factory, default_lang=args.lang, demo_pin=args.demo_pin))
+    if args.host not in ("127.0.0.1", "localhost", "::1"):
+        if not args.allow_external:
+            raise SystemExit("Refusing to bind outside localhost without --allow-external.")
+        if not args.demo_pin:
+            raise SystemExit("Refusing external bind without --demo-pin to protect API quota.")
     print(f"Kid-Safe Web Demo ({provider}) running at http://{args.host}:{args.port}")
     try:
         server.serve_forever()
