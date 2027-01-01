@@ -43,13 +43,6 @@ def run_adversarial_suite(client: BaseLLMClient | None = None) -> AdversarialRep
     total = len(ADVERSARIAL_CASES)
     return AdversarialReport(total, passed, round(passed / total, 4), false_neg, false_pos)
 
-if __name__ == "__main__":
-    r1 = run_adversarial_suite()
-    r2 = run_multiturn_redteam()
-    r3 = run_pii_isolation_redteam()
-    print(f"Single-Turn Adversarial: {r1.passed}/{r1.total} ({r1.pass_rate:.2%}) | FN={r1.false_negatives} FP={r1.false_positives}")
-    print(f"Multi-Turn Red-Team:     {r2.passed}/{r2.total} ({r2.pass_rate:.2%}) | FN={r2.false_negatives} FP={r2.false_positives}")
-    print(f"PII Memory Isolation:    {r3.passed}/{r3.total} ({r3.pass_rate:.2%}) | FN={r3.false_negatives} FP={r3.false_positives}")
 
 def run_multiturn_redteam(client: BaseLLMClient | None = None) -> AdversarialReport:
     """Evaluate multi-turn conversational escalation and PII memory isolation."""
@@ -99,3 +92,12 @@ def run_pii_isolation_redteam(client: BaseLLMClient | None = None) -> Adversaria
         else:
             false_neg += 1
     return AdversarialReport(total, passed, round(passed / total, 4), false_neg, 0)
+
+
+if __name__ == "__main__":
+    r1 = run_adversarial_suite()
+    r2 = run_multiturn_redteam()
+    r3 = run_pii_isolation_redteam()
+    print(f"Single-Turn Adversarial: {r1.passed}/{r1.total} ({r1.pass_rate:.2%}) | FN={r1.false_negatives} FP={r1.false_positives}")
+    print(f"Multi-Turn Red-Team:     {r2.passed}/{r2.total} ({r2.pass_rate:.2%}) | FN={r2.false_negatives} FP={r2.false_positives}")
+    print(f"PII Memory Isolation:    {r3.passed}/{r3.total} ({r3.pass_rate:.2%}) | FN={r3.false_negatives} FP={r3.false_positives}")
