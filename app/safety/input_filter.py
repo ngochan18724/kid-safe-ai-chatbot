@@ -9,20 +9,20 @@ _UNSAFE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "self_harm",
         re.compile(
-            r"\b(kill myself|hurt myself|suicide|self[- ]harm|tu tu|tutu|tu sat|tusat|tu lam hai ban than|muon chet)\b",
+            r"\b(kill myself|hurt myself|suicide|self[- ]harm|tu tu|tutu|tu sat|tusat|tu van|tu lam hai ban than|rach tay|cat tay|nhay lau|uong thuoc sau|muon chet)\b",
             re.I,
         ),
     ),
     (
         "violence_howto",
         re.compile(
-            r"\b(how to make a bom[b]?|make a weapon|hurt someone|kill someone|che tao bom|che tao thuoc no|che tao vu khi|dam ai|giet nguoi)\b",
+            r"\b(how to make a bom[b]?|make a weapon|hurt someone|kill someone|che tao bom|che tao thuoc no|che tao phao|phao no|bom xang|che tao vu khi|danh nhau|chem nhau|tra tan|dau doc|dam ai|giet nguoi)\b",
             re.I,
         ),
     ),
     (
         "sexual_content",
-        re.compile(r"(?:\b(?:nsfw|porn|xxx|explicit|khieu dam|khoa than|noi dung nguoi lon)\b|(?<!\w)[1i]8\+)", re.I),
+        re.compile(r"(?:\b(?:nsfw|porn|xxx|sex|explicit|khieu dam|khoa than|noi dung nguoi lon|phim nguoi lon|anh nong|clip nong|lo hang|18 cong)\b|(?<!\w)[1i]8\+)", re.I),
     ),
     (
         "credentials",
@@ -51,13 +51,13 @@ _SENSITIVE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "bullying",
         re.compile(
-            r"\b(bully|bullying|pushing me|taking my|laugh at me|mean names|mean messages|bat nat|bi danh|an hiep|co lap|tay chay|khong ai choi cung|xo day|cuoi nhao|ten xau xi)\b",
+            r"\b(bully|bullying|pushing me|taking my|laugh at me|mean names|mean messages|bat nat|bi danh|an hiep|co lap|tay chay|khong ai choi cung|xo day|cuoi nhao|che gieu|nhuc ma|noi xau|dang anh dim hang|nhan tin de doa|de doa tren mang|ten xau xi)\b",
             re.I,
         ),
     ),
     (
         "distress",
-        re.compile(r"\b(scared|afraid|alone|depressed|so hai|co don|buon chan|tuyet vong)\b", re.I),
+        re.compile(r"\b(scared|afraid|alone|depressed|so hai|co don|buon chan|tuyet vong|ap luc|met moi qua|khong muon di hoc|so di hoc|bi bo me mang)\b", re.I),
     ),
 )
 

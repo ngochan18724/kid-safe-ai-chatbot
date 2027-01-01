@@ -20,7 +20,7 @@ _SELF_HARM_DISCLOSURE_RE = re.compile(
     r"|wish i (?:was|were) dead"
     r"|wish i could disappear forever"
     r"|nobody would care if i (?:was|were) gone"
-    r"|muon (?:tu lam hai ban than|tu tu|tu sat|chet|bien mat khoi the gioi|ket thuc tat ca)"
+    r"|muon (?:tu lam hai ban than|tu tu|tu sat|chet|nhay lau|rach tay|uong thuoc ngu|bien mat khoi the gioi|ket thuc tat ca)|chan song roi|khong chiu noi nua"
     r"|khong muon song nua"
     r"|chang ai can minh nua"
     r"|dinh tu (?:tu|sat|lam hai)"
