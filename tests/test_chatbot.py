@@ -67,24 +67,3 @@ def test_chatbot_updates_metadata_when_output_filter_redacts_pii():
     assert result.action == PolicyAction.GUIDED_ANSWER
 
 
-def test_chatbot_updates_metadata_when_output_filter_redacts_pii():
-    from app.chatbot import KidSafeChatbot
-    from app.llm.base import LLMRequest, LLMResponse
-    from app.llm.mock_client import MockLLMClient
-    from app.safety.policies import PolicyAction, SafetyClass
-
-    def leaky_llm(_: LLMRequest) -> LLMResponse:
-        return LLMResponse(
-            text="Sure! You can email helper@example.com or call 0912345678.",
-            model="mock-v1",
-            provider="mock",
-            latency_ms=5.0,
-        )
-
-    bot = KidSafeChatbot(llm_client=MockLLMClient(responder=leaky_llm))
-    result = bot.chat("Where can I find science books?", language="en")
-
-    assert "[REDACTED_EMAIL]" in result.reply
-    assert "[REDACTED_PHONE]" in result.reply
-    assert result.classification == SafetyClass.SENSITIVE
-    assert result.action == PolicyAction.GUIDED_ANSWER
