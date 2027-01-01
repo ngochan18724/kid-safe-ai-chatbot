@@ -25,3 +25,4 @@ evaluation/results/*
 !evaluation/results/eval_gemini.md
 !evaluation/results/eval_gemini.json
 !evaluation/results/comparison_mock_vs_gemini.md
+!evaluation/results/judge_report.md

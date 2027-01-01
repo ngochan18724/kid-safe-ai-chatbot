@@ -37,12 +37,13 @@ A modular, bilingual (**English & Vietnamese**) AI chatbot engineered for childr
 2. **Run interactive CLI:**
    - Vietnamese (Gemini): `python -m app.interface.cli --provider gemini --lang vi`
    - English (Mock): `python -m app.interface.cli --provider mock --lang en`
-3. **Run tests & coverage (87 tests, 93.80% coverage):**
+3. **Run tests & coverage (90+ tests, 93.80% coverage):**
    - `pytest -v --cov=app --cov-report=term-missing`
 4. **Run evaluation & comparison:**
    - Offline 120-case benchmark: `python -m evaluation.run_eval --provider mock`
-   - Live Gemini benchmark: `python -m evaluation.run_eval --provider gemini --limit 18 --delay-sec 2.0`
+   - Live Gemini benchmark: `python -m evaluation.run_eval --provider gemini --limit 30 --delay-sec 2.0`
    - Side-by-side comparison report: `python -m evaluation.compare_reports`
+   - LLM-as-a-Judge semantic quality grading: `python -m evaluation.llm_judge --input evaluation/results/eval_gemini.json --provider gemini --limit 6`
 
 ## Evaluation Methodology & Scope Boundaries
 
