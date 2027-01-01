@@ -11,7 +11,7 @@ A Python-based bilingual (**English & Vietnamese**) AI chatbot prototype for chi
 - **Resilient LLM Client (`gemini_client.py`):** Enforces per-request HTTP timeouts (`timeout_sec`) and bounded exponential-backoff retries exclusively on transient errors (`TIMEOUT`, `RATE_LIMIT`), paired with an offline `MockLLMClient` for deterministic CI.
 - **Decoupled Evaluation Framework (`evaluation/`):** Evaluates **Policy & Classification Metrics** (Accuracy, Macro F1, Confusion Matrix, Pair Consistency) separately from **Narrow Heuristic Output Checks** (Basic Output Sanity, Empathy + Escalation Cue Rate, Regex-Scoped PII Leakage Rate, Latency, and Heuristic Cost) across **120 balanced EN/VI cases**.
 
-## Benchmark Results (Mock vs. Live Gemini)
+## Benchmark Results (Offline Rule-Routing vs. Live Gemini)
 
 | Metric | Mock (`MockLLMClient`) | Live Gemini (`gemini-3.5-flash-lite`) |
 | :--- | :---: | :---: |
@@ -42,7 +42,7 @@ A Python-based bilingual (**English & Vietnamese**) AI chatbot prototype for chi
    - Vietnamese (Gemini): `python -m app.interface.cli --provider gemini --lang vi`
    - English (Mock): `python -m app.interface.cli --provider mock --lang en`
    - Lightweight Web Demo (stdlib, zero extra dependencies): `python -m app.interface.web_demo --provider gemini --lang vi`
-3. **Run tests & coverage (115 tests, 91.20% coverage):**
+3. **Run tests & coverage (117 tests, 93.11% coverage):**
    - `pytest -v --cov=app --cov-report=term-missing`
 4. **Run evaluation & comparison:**
    - Offline 120-case benchmark: `python -m evaluation.run_eval --provider mock`
