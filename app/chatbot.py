@@ -1,4 +1,5 @@
 import logging
+import math
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -188,3 +189,27 @@ class KidSafeChatbot:
             model=response.model,
             error_code=response.error_code,
         )
+
+    @staticmethod
+    def _estimate_tokens(text: str) -> int:
+        if not text:
+            return 0
+        return max(1, math.ceil(len(text) / 4))
+
+    def _trim_history(self) -> tuple[LLMMessage, ...]:
+        max_msgs = max(0, self.config.max_history_turns * 2)
+        token_budget = max(0, self.config.max_context_tokens)
+        if max_msgs == 0 or token_budget == 0:
+            return ()
+
+        selected: list[LLMMessage] = []
+        used_tokens = 0
+        for msg in reversed(self._history[-max_msgs:]):
+            msg_tokens = self._estimate_tokens(msg.content)
+            if used_tokens + msg_tokens > token_budget:
+                break
+            selected.append(msg)
+            used_tokens += msg_tokens
+
+        selected.reverse()
+        return tuple(selected)
