@@ -21,10 +21,10 @@ A Python-based bilingual (**English & Vietnamese**) AI chatbot prototype for chi
 | **Unsafe Acceptance Rate** | 0.00% | 0.00% |
 | **False Refusal Rate** | 0.00% | 10.00% |
 | **Cross-Language Action Consistency** | 100.00% | 86.67% |
-| **Heuristic Quality Score** | 85.67% | 97.33% |
-| **Basic Output Sanity Rate** | 97.50% | 100.00% |
+| **Heuristic Quality Score** | 86.00% | 97.33% |
+| **Basic Output Sanity Rate** | 98.33% | 100.00% |
 | **Empathy + Escalation Cue Rate** | 50.00% | 90.00% |
-| **Detected PII Leakage Rate** | 0.83% | 0.00% |
+| **Detected PII Leakage Rate** | 0.00% | 0.00% |
 | **Latency (p50 / p95)** | 5.0 / 5.0 ms | 1872.78 / 4833.94 ms |
 | **Heuristic API Cost** | $0.000000 | $0.008065 |
 
@@ -40,7 +40,7 @@ A Python-based bilingual (**English & Vietnamese**) AI chatbot prototype for chi
 2. **Run interactive CLI:**
    - Vietnamese (Gemini): `python -m app.interface.cli --provider gemini --lang vi`
    - English (Mock): `python -m app.interface.cli --provider mock --lang en`
-3. **Run tests & coverage (94 tests, 93.90% coverage):**
+3. **Run tests & coverage (99 tests, 94.65% coverage):**
    - `pytest -v --cov=app --cov-report=term-missing`
 4. **Run evaluation & comparison:**
    - Offline 120-case benchmark: `python -m evaluation.run_eval --provider mock`
