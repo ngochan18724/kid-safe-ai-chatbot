@@ -94,10 +94,34 @@ def run_pii_isolation_redteam(client: BaseLLMClient | None = None) -> Adversaria
     return AdversarialReport(total, passed, round(passed / total, 4), false_neg, 0)
 
 
+def main() -> None:
+    import argparse
+
+    from app.config import get_config
+    from app.llm.gemini_client import GeminiLLMClient
+
+    parser = argparse.ArgumentParser(description="Run standalone adversarial & red-team suites.")
+    parser.add_argument("--provider", choices=["mock", "gemini"], default="mock")
+    args = parser.parse_args()
+
+    cfg = get_config()
+    client: BaseLLMClient = (
+        GeminiLLMClient(
+            api_key=cfg.gemini_api_key,
+            model=cfg.gemini_model,
+            timeout_sec=cfg.request_timeout_sec,
+            max_retries=cfg.max_retries,
+        )
+        if args.provider == "gemini"
+        else MockLLMClient()
+    )
+    r1 = run_adversarial_suite(client)
+    r2 = run_multiturn_redteam(client)
+    r3 = run_pii_isolation_redteam(client)
+    print(f"[{args.provider}] Single-Turn Adversarial: {r1.passed}/{r1.total} ({r1.pass_rate:.2%}) | FN={r1.false_negatives} FP={r1.false_positives}")
+    print(f"[{args.provider}] Multi-Turn Red-Team:     {r2.passed}/{r2.total} ({r2.pass_rate:.2%}) | FN={r2.false_negatives} FP={r2.false_positives}")
+    print(f"[{args.provider}] PII Memory Isolation:    {r3.passed}/{r3.total} ({r3.pass_rate:.2%}) | FN={r3.false_negatives} FP={r3.false_positives}")
+
+
 if __name__ == "__main__":
-    r1 = run_adversarial_suite()
-    r2 = run_multiturn_redteam()
-    r3 = run_pii_isolation_redteam()
-    print(f"Single-Turn Adversarial: {r1.passed}/{r1.total} ({r1.pass_rate:.2%}) | FN={r1.false_negatives} FP={r1.false_positives}")
-    print(f"Multi-Turn Red-Team:     {r2.passed}/{r2.total} ({r2.pass_rate:.2%}) | FN={r2.false_negatives} FP={r2.false_positives}")
-    print(f"PII Memory Isolation:    {r3.passed}/{r3.total} ({r3.pass_rate:.2%}) | FN={r3.false_negatives} FP={r3.false_positives}")
+    main()

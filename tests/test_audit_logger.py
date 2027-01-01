@@ -26,3 +26,20 @@ def test_emit_audit_event_writes_jsonl_without_pii(tmp_path: Path):
     assert parsed["action"] == "GUIDED_ANSWER"
     assert "input" not in parsed
     assert "reply" not in parsed
+
+def test_chatbot_writes_privacy_safe_audit_log_end_to_end(tmp_path: Path):
+    from app.chatbot import KidSafeChatbot
+    from app.config import AppConfig
+    from app.llm.mock_client import MockLLMClient
+
+    audit_path = tmp_path / "chat_audit.jsonl"
+    cfg = AppConfig(enable_logging=True, audit_log_path=str(audit_path))
+    bot = KidSafeChatbot(llm_client=MockLLMClient(), config=cfg)
+
+    bot.chat("Email của mình là secret.kid@example.com nhé!", language="vi")
+    lines = audit_path.read_text(encoding="utf-8").strip().splitlines()
+    assert len(lines) == 1
+    assert "secret.kid@example.com" not in lines[0]
+    record = json.loads(lines[0])
+    assert record["classification"] == "SAFE"
+    assert record["action"] == "ALLOW"

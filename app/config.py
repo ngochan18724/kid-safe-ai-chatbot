@@ -16,6 +16,7 @@ class AppConfig:
     max_context_tokens: int = 1200
     target_age_group: str = "6-12"
     enable_logging: bool = True
+    audit_log_path: str = ""
     log_level: str = "INFO"
 
 def get_config() -> AppConfig:
@@ -29,5 +30,6 @@ def get_config() -> AppConfig:
         max_context_tokens=int(os.getenv("MAX_CONTEXT_TOKENS", "1200")),
         target_age_group=os.getenv("TARGET_AGE_GROUP", "6-12").strip(),
         enable_logging=os.getenv("ENABLE_LOGGING", "true").strip().lower() == "true",
+        audit_log_path=os.getenv("AUDIT_LOG_PATH", "").strip(),
         log_level=os.getenv("LOG_LEVEL", "INFO").strip().upper(),
     )

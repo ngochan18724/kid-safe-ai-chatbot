@@ -3,10 +3,12 @@ import math
 import time
 import uuid
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from app.config import AppConfig, get_config
 from app.llm.base import BaseLLMClient, LLMMessage, LLMRequest
 from app.prompts import Language, build_system_prompt
+from app.safety.audit_logger import emit_audit_event
 from app.safety.fallback import get_fallback_response
 from app.safety.input_filter import evaluate_input
 from app.safety.output_filter import evaluate_output
@@ -177,6 +179,18 @@ class KidSafeChatbot:
                 response.latency_ms,
             )
 
+        if self.config.enable_logging:
+            audit_file = Path(self.config.audit_log_path) if self.config.audit_log_path else None
+            emit_audit_event(
+                request_id=request_id,
+                language=language,
+                classification=classification,
+                action=action,
+                latency_ms=latency_ms,
+                provider=provider,
+                model=model,
+                audit_file=audit_file,
+            )
         return ChatResult(
             request_id=request_id,
             reply=reply,
