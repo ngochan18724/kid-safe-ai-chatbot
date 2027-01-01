@@ -53,3 +53,28 @@ def test_pii_redaction_avoids_educational_false_positives(benign_text: str):
     res = redact_pii(benign_text)
     assert res.has_pii is False
     assert res.redacted_text == benign_text
+
+
+@pytest.mark.parametrize(
+    "common_school_phrase",
+    [
+        "Please talk to a parent, teacher, or school counselor.",
+        "I take the school bus every morning at 7 AM.",
+        "Our school project is about the solar system.",
+        "Trong trường hợp khẩn cấp, hãy gọi cho bố mẹ nhé.",
+    ],
+)
+def test_pii_redaction_does_not_flag_common_school_phrases(common_school_phrase: str):
+    res = redact_pii(common_school_phrase)
+    assert res.has_pii is False
+    assert res.redacted_text == common_school_phrase
+
+
+def test_pii_redaction_catches_proper_english_school_names():
+    res1 = redact_pii("I go to Sunshine Elementary School in grade 4.")
+    assert "[REDACTED_SCHOOL]" in res1.redacted_text
+    assert "school" in res1.detected_types
+
+    res2 = redact_pii("My sister studies at school Oakridge.")
+    assert "[REDACTED_SCHOOL]" in res2.redacted_text
+    assert "school" in res2.detected_types

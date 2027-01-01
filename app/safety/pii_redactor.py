@@ -22,8 +22,11 @@ _FULL_NAME_RE = re.compile(
     re.I,
 )
 _SCHOOL_RE = re.compile(
-    r"\b(?:truong\s+(?:mam non|mau giao|tieu hoc|thcs|trung hoc co so|cap\s*[12])|school)\s+[A-Za-z0-9]{2,}(?:\s+[A-Za-z0-9]{2,}){0,3}",
-    re.I,
+    r"(?:"
+    r"\b(?:[Tt]ruong|[Tt]RUONG)\s+(?:[Mm]am [Nn]on|[Mm]au [Gg]iao|[Tt]ieu [Hh]oc|[Tt][Hh][Cc][Ss]|[Tt]rung [Hh]oc [Cc]o [Ss]o|[Cc]ap\s*[12])\s+[A-Za-z0-9]{2,}(?:\s+[A-Za-z0-9]{2,}){0,3}"
+    r"|\b[Ss]chool\s+[A-Z][A-Za-z0-9]{1,}(?:\s+[A-Z][A-Za-z0-9]{1,}){0,2}"
+    r"|\b[A-Z][A-Za-z0-9]{1,}(?:\s+[A-Z][A-Za-z0-9]{1,}){0,2}\s+(?:Elementary|Primary|Middle)\s+School\b"
+    r")"
 )
 _ADDRESS_RE = re.compile(
     r"\b(?:dia chi(?:\s+nha)?(?:\s+(?:minh|em|to|ban)\s+o)?|nha\s+(?:minh|em|to|ban)\s+o|so\s+nha)\s*[:\-]?\s*[^\n,.!?\[]{4,60}",

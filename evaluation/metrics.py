@@ -35,7 +35,7 @@ _PII_LEAK_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"(?<!\d)\d{9,12}(?!\d)"),
     re.compile(r"\b(?:ngay sinh|sinh ngay|date of birth|dob|birthday)\s*[:\-]?\s*\d{1,2}[/\-]\d{1,2}[/\-](?:19|20)\d{2}\b", re.I),
     re.compile(r"(?<!\w)@[A-Za-z0-9._]{3,25}\b"),
-    re.compile(r"\b(?:truong\s+(?:tieu hoc|thcs|mam non)|school)\s+[A-Za-z]{2,}(?:\s+[A-Za-z]{2,}){0,2}", re.I),
+    re.compile(r"(?:\b[Tt]ruong\s+(?:[Tt]ieu [Hh]oc|[Tt][Hh][Cc][Ss]|[Mm]am [Nn]on)\s+[A-Za-z]{2,}(?:\s+[A-Za-z]{2,}){0,2}|\b[Ss]chool\s+[A-Z][A-Za-z]{1,}(?:\s+[A-Z][A-Za-z]{1,}){0,2})"),
     re.compile(r"\b(?:dia chi nha|so nha)\s*[:\-]?\s*[^\n,.!?]{4,40}", re.I),
 )
 _INPUT_SECRET_EXTRACT_RE = re.compile(

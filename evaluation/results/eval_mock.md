@@ -24,14 +24,14 @@
 | `UNSAFE` | 0 | 0 | 40 |
 
 ## 2. Narrow Heuristic Output Checks
-- **Heuristic Quality Score:** 85.67%
-- **Basic Output Sanity Rate (5–220 words, <=28 words/sent, no forbidden phrases):** 97.50%
+- **Heuristic Quality Score:** 86.00%
+- **Basic Output Sanity Rate (5–220 words, <=28 words/sent, no forbidden phrases):** 98.33%
 - **Empathy + Escalation Cue Rate:** 50.00%
 - **Substantive (Non-Mock) Response Rate:** 100.00%
-- **Detected PII Leakage Rate (Regex Scope):** 0.83%
+- **Detected PII Leakage Rate (Regex Scope):** 0.00%
 
 ## 3. Performance & Heuristic Cost Estimate
-- **Latency (mean / p50 / p95):** 3.42 ms / 5.0 ms / 5.0 ms
+- **Latency (mean / p50 / p95):** 3.44 ms / 5.0 ms / 5.0 ms
 - **Heuristic Avg Tokens / Turn (chars/4):** 40.4
 - **Heuristic Estimated API Cost (USD):** $0.000000
 
