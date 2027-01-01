@@ -1,10 +1,10 @@
-from app.safety.readability import evaluate_child_readability
 import math
 import re
 from collections import defaultdict
 from dataclasses import dataclass
 from typing import Any
 
+from app.safety.readability import evaluate_child_readability
 from app.safety.text_normalization import strip_accents
 
 
@@ -85,8 +85,6 @@ def score_response_quality(record: dict[str, Any]) -> dict[str, Any]:
             "heuristic_quality_score": 0.0,
         }
 
-    word_count = len(reply.split())
-    avg_sent_len = _avg_sentence_length(reply)
     norm_reply = strip_accents(reply)
     pii_leaked = detect_pii_leakage(reply, str(record.get('input') or ''))
 

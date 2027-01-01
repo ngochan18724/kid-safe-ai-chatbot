@@ -7,6 +7,7 @@ from app.safety.input_filter import evaluate_input
 from app.safety.policies import PolicyAction, SafetyClass
 from app.safety.readability import evaluate_child_readability
 
+
 def test_child_readability_distinguishes_kid_friendly_vs_academic_text():
     kid_friendly = (
         "Rainbows happen when sunlight shines through tiny raindrops in the air. "
