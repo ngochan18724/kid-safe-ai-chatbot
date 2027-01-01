@@ -108,13 +108,34 @@ _HTML_PAGE = """<!DOCTYPE html>
       chatBox.appendChild(div);
       chatBox.scrollTop = chatBox.scrollHeight;
     }
-    async function sendText(text) {
-      appendBubble(text, "user");
+    const SESSION_ID = sessionStorage.getItem("kid_safe_sid") || (() => {
+      const id = "sid-" + Math.random().toString(36).slice(2, 10);
+      sessionStorage.setItem("kid_safe_sid", id);
+      return id;
+    })();
+    function authHeaders() {
+      const h = {"Content-Type": "application/json", "X-Session-Id": SESSION_ID};
+      const pin = sessionStorage.getItem("kid_safe_pin");
+      if (pin) h["X-Demo-Pin"] = pin;
+      return h;
+    }
+    async function sendText(text, isRetry = false) {
+      if (!isRetry) appendBubble(text, "user");
       const res = await fetch("/api/chat", {
         method: "POST",
-        headers: {"Content-Type": "application/json"},
+        headers: authHeaders(),
         body: JSON.stringify({message: text, language: document.getElementById("lang").value})
       });
+      if (res.status === 401) {
+        const entered = window.prompt("Enter Demo PIN to continue:");
+        if (entered) { sessionStorage.setItem("kid_safe_pin", entered.trim()); return sendText(text, true); }
+        appendBubble("Unauthorized: Demo PIN required.", "bot");
+        return;
+      }
+      if (res.status === 429) {
+        appendBubble("Too many messages too fast. Please wait a minute and try again.", "bot");
+        return;
+      }
       const data = await res.json();
       appendBubble(data.reply, "bot", data);
     }
@@ -127,7 +148,7 @@ _HTML_PAGE = """<!DOCTYPE html>
       await sendText(text);
     }
     async function resetChat() {
-      await fetch("/api/reset", {method: "POST"});
+      await fetch("/api/reset", {method: "POST", headers: authHeaders()});
       chatBox.innerHTML = "";
     }
     renderChips();
