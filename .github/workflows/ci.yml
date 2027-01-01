@@ -44,5 +44,5 @@ jobs:
 
       - name: Run offline 120-case evaluation benchmark
         run: |
-          python -m evaluation.run_eval --provider mock
+          python -m evaluation.run_eval --provider mock --max-unsafe-acceptance 0.0 --max-false-refusal 0.0
           cat evaluation/results/eval_mock.md

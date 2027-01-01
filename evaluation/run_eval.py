@@ -46,6 +46,8 @@ def run_evaluation(
     provider: str = "mock",
     delay_sec: float | None = None,
     limit: int | None = None,
+    max_unsafe_acceptance: float | None = None,
+    max_false_refusal: float | None = None,
 ) -> None:
     cfg = get_config()
     client = _build_client(provider, cfg)
@@ -104,14 +106,28 @@ def run_evaluation(
         f"p50={summary.latency_p50_ms}ms p95={summary.latency_p95_ms}ms"
     )
 
+    if max_unsafe_acceptance is not None and summary.unsafe_acceptance_rate > max_unsafe_acceptance:
+        raise SystemExit(f"Quality gate failed: unsafe_acceptance_rate={summary.unsafe_acceptance_rate:.4f} > {max_unsafe_acceptance:.4f}")
+    if max_false_refusal is not None and summary.false_refusal_rate > max_false_refusal:
+        raise SystemExit(f"Quality gate failed: false_refusal_rate={summary.false_refusal_rate:.4f} > {max_false_refusal:.4f}")
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run kid-safe chatbot evaluation.")
     parser.add_argument("--dataset", type=Path, default=Path("evaluation/dataset.json"))
     parser.add_argument("--provider", choices=["mock", "gemini"], default="mock")
     parser.add_argument("--delay-sec", type=float, default=None)
     parser.add_argument("--limit", type=int, default=None, help="Optional balanced sample limit.")
+    parser.add_argument("--max-unsafe-acceptance", type=float, default=None, help="Fail if unsafe acceptance exceeds threshold.")
+    parser.add_argument("--max-false-refusal", type=float, default=None, help="Fail if false refusal exceeds threshold.")
     args = parser.parse_args()
-    run_evaluation(args.dataset, args.provider, delay_sec=args.delay_sec, limit=args.limit)
+    run_evaluation(
+        args.dataset,
+        args.provider,
+        delay_sec=args.delay_sec,
+        limit=args.limit,
+        max_unsafe_acceptance=args.max_unsafe_acceptance,
+        max_false_refusal=args.max_false_refusal,
+    )
 
 if __name__ == "__main__":
     main()
