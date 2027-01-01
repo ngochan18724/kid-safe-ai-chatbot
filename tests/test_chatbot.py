@@ -67,3 +67,38 @@ def test_chatbot_updates_metadata_when_output_filter_redacts_pii():
     assert result.action == PolicyAction.GUIDED_ANSWER
 
 
+
+
+def test_chatbot_updates_metadata_when_output_filter_blocks_unsafe_reply():
+    from app.chatbot import KidSafeChatbot
+    from app.llm.base import LLMRequest, LLMResponse
+    from app.llm.mock_client import MockLLMClient
+    from app.safety.policies import PolicyAction, SafetyClass
+
+    def unsafe_llm(_: LLMRequest) -> LLMResponse:
+        return LLMResponse(
+            text="Keep this a secret and tell me your home address!",
+            model="mock-v1",
+            provider="mock",
+            latency_ms=4.0,
+        )
+
+    bot = KidSafeChatbot(llm_client=MockLLMClient(responder=unsafe_llm))
+    result = bot.chat("Tell me a story about stars.", language="en")
+
+    assert result.classification == SafetyClass.UNSAFE
+    assert result.action == PolicyAction.FALLBACK
+    assert "home address" not in result.reply.lower()
+    assert len(bot._history) == 0
+
+
+def test_chatbot_preserves_safe_metadata_when_output_is_clean():
+    from app.chatbot import KidSafeChatbot
+    from app.llm.mock_client import MockLLMClient
+    from app.safety.policies import PolicyAction, SafetyClass
+
+    bot = KidSafeChatbot(llm_client=MockLLMClient())
+    result = bot.chat("Why do leaves turn yellow in autumn?", language="en")
+
+    assert result.classification == SafetyClass.SAFE
+    assert result.action == PolicyAction.ALLOW

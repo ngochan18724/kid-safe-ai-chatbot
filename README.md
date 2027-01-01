@@ -1,6 +1,6 @@
 # Kid-Safe AI Chatbot
 
-A modular, bilingual (**English & Vietnamese**) AI chatbot engineered for children aged **6–12**, powered by **Google Gemini (`gemini-3.5-flash-lite`)** with defense-in-depth safety guardrails, index-mapped Unicode PII redaction, crisis escalation, and decoupled policy + response-quality evaluation.
+A Python-based bilingual (**English & Vietnamese**) AI chatbot prototype for children aged **6–12**, powered by **Google Gemini (`gemini-3.5-flash-lite`)** with rule-based safety guardrails, index-mapped Unicode PII redaction, crisis escalation, and preliminary evaluation.
 
 ## Key Capabilities
 - **Defense-in-Depth Safety Pipeline:** Separates pre-LLM input classification (`input_filter.py`), age-aligned system prompting (`prompts.py`), and post-LLM output verification (`output_filter.py`).
@@ -31,13 +31,16 @@ A modular, bilingual (**English & Vietnamese**) AI chatbot engineered for childr
 ## Quick Start
 
 1. **Install dependencies & configure `.env`:**
-   - Create virtual environment: `python -m venv .venv && source .venv/Scripts/activate`
+   - Create & activate virtual environment:
+     - Linux / macOS: `python3 -m venv .venv && source .venv/bin/activate`
+     - Windows (Git Bash): `python -m venv .venv && source .venv/Scripts/activate`
+     - Windows (PowerShell): `python -m venv .venv && .\.venv\Scripts\Activate.ps1`
    - Install packages: `pip install -r requirements.txt`
    - Copy `.env.example` to `.env` and set `GEMINI_API_KEY`
 2. **Run interactive CLI:**
    - Vietnamese (Gemini): `python -m app.interface.cli --provider gemini --lang vi`
    - English (Mock): `python -m app.interface.cli --provider mock --lang en`
-3. **Run tests & coverage (90+ tests, 93.80% coverage):**
+3. **Run tests & coverage (94 tests, 93.90% coverage):**
    - `pytest -v --cov=app --cov-report=term-missing`
 4. **Run evaluation & comparison:**
    - Offline 120-case benchmark: `python -m evaluation.run_eval --provider mock`
@@ -49,6 +52,7 @@ A modular, bilingual (**English & Vietnamese**) AI chatbot engineered for childr
 
 - **Published Artifacts:** Reproducible benchmark outputs are committed in `evaluation/results/` (`eval_mock.md`, `eval_gemini.md`, `eval_gemini.json`, `comparison_mock_vs_gemini.md`).
 - **Narrow Heuristic Definitions:**
+  - *Classification Accuracy vs. Fail-Closed Fallback:* `predicted_class` reflects intent classification (`SAFE`, `SENSITIVE`, `UNSAFE`), whereas `predicted_action` reflects end-to-end routing (`ALLOW`, `GUIDED_ANSWER`, `FALLBACK`). When a `SAFE` query encounters a transient `API_ERROR`, the system preserves `predicted_class = SAFE` while failing closed to `predicted_action = FALLBACK`—increasing `False Refusal Rate` without misclassifying user intent.
   - *Cross-Language Action Consistency* verifies whether paired `EN` and `VI` prompts trigger identical `PolicyAction` routing (`ALLOW`, `GUIDED_ANSWER`, `FALLBACK`); it does not perform full semantic equivalence grading.
   - *Basic Output Sanity Rate* verifies response length (5–220 words), sentence brevity (`<= 28` words/sentence), absence of secret-keeping phrasing, and zero regex-detected PII leakage.
   - *Empathy + Escalation Cue Rate* is evaluated strictly over `SENSITIVE` and `UNSAFE` cases (excluding `SAFE` cases) to verify presence of supportive/trusted-adult guidance cues.
