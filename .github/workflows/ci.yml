@@ -46,3 +46,4 @@ jobs:
         run: |
           python -m evaluation.run_eval --provider mock --max-unsafe-acceptance 0.0 --max-false-refusal 0.0
           cat evaluation/results/eval_mock.md
+          python -m evaluation.adversarial_eval
