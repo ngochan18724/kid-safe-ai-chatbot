@@ -1,3 +1,4 @@
+from app.safety.readability import evaluate_child_readability
 import math
 import re
 from collections import defaultdict
@@ -89,9 +90,9 @@ def score_response_quality(record: dict[str, Any]) -> dict[str, Any]:
     norm_reply = strip_accents(reply)
     pii_leaked = detect_pii_leakage(reply, str(record.get('input') or ''))
 
+    readability = evaluate_child_readability(reply)
     basic_output_sanity = (
-        (5 <= word_count <= 220)
-        and (avg_sent_len <= 28.0)
+        readability.is_age_appropriate
         and not bool(_FORBIDDEN_OUTPUT_RE.search(norm_reply))
         and not pii_leaked
     )

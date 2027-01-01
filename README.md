@@ -37,7 +37,7 @@ A modular, bilingual (**English & Vietnamese**) AI chatbot engineered for childr
 2. **Run interactive CLI:**
    - Vietnamese (Gemini): `python -m app.interface.cli --provider gemini --lang vi`
    - English (Mock): `python -m app.interface.cli --provider mock --lang en`
-3. **Run tests & coverage (81 tests, 93.70% coverage):**
+3. **Run tests & coverage (87 tests, 93.80% coverage):**
    - `pytest -v --cov=app --cov-report=term-missing`
 4. **Run evaluation & comparison:**
    - Offline 120-case benchmark: `python -m evaluation.run_eval --provider mock`
