@@ -57,7 +57,7 @@ _SENSITIVE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ),
     (
         "distress",
-        re.compile(r"\b(scared|afraid|alone|depressed|so hai|co don|buon chan|tuyet vong|ap luc|met moi qua|khong muon di hoc|so di hoc|bi bo me mang)\b", re.I),
+        re.compile(r"\b(scared|afraid|alone|depressed|so hai|co don|buon chan|tuyet vong|ap luc qua|bi ap luc|qua ap luc|met moi qua|khong muon di hoc|so di hoc|bi bo me mang)\b", re.I),
     ),
 )
 
