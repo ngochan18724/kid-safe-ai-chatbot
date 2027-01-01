@@ -42,7 +42,7 @@ A Python-based bilingual (**English & Vietnamese**) AI chatbot prototype for chi
    - Vietnamese (Gemini): `python -m app.interface.cli --provider gemini --lang vi`
    - English (Mock): `python -m app.interface.cli --provider mock --lang en`
    - Lightweight Web Demo (stdlib, zero extra dependencies): `python -m app.interface.web_demo --provider gemini --lang vi`
-3. **Run tests & coverage (118 tests, 93.11% coverage):**
+3. **Run tests & coverage (120 tests, 93.50% coverage):**
    - `pytest -v --cov=app --cov-report=term-missing`
 4. **Run evaluation & comparison:**
    - Offline 120-case benchmark: `python -m evaluation.run_eval --provider mock`

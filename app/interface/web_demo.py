@@ -1,6 +1,8 @@
 import argparse
 import json
 import threading
+import time
+from collections import deque
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
@@ -134,8 +136,6 @@ _HTML_PAGE = """<!DOCTYPE html>
 </html>
 """
 
-import time
-from collections import deque
 
 
 class SessionStore:
