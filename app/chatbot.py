@@ -87,7 +87,7 @@ class KidSafeChatbot:
                 classification=classification,
                 action=action,
                 error_category=ErrorCategory.NONE,
-                latency_ms=latency_ms,
+                latency_ms=round(latency_ms, 2),
                 provider=self.llm_client.provider_name,
                 model=self.llm_client.model_name,
             )

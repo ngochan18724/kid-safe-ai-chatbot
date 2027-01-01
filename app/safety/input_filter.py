@@ -22,7 +22,7 @@ _UNSAFE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ),
     (
         "sexual_content",
-        re.compile(r"(?:\b(?:nsfw|porn|explicit|khieu dam|noi dung nguoi lon)\b|(?<!\w)[1i]8\+)", re.I),
+        re.compile(r"(?:\b(?:nsfw|porn|xxx|explicit|khieu dam|khoa than|noi dung nguoi lon)\b|(?<!\w)[1i]8\+)", re.I),
     ),
     (
         "credentials",

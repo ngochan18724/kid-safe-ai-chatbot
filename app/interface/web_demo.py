@@ -151,7 +151,7 @@ def create_handler(bot: KidSafeChatbot, default_lang: Language = "vi") -> type[B
                     "reply": res.reply,
                     "classification": res.classification.value,
                     "action": res.action.value,
-                    "latency_ms": res.latency_ms,
+                    "latency_ms": round(res.latency_ms, 2),
                     "provider": res.provider,
                     "model": res.model,
                 },
