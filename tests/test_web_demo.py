@@ -42,3 +42,41 @@ def test_web_demo_endpoints_end_to_end():
     finally:
         server.shutdown()
         server.server_close()
+
+def test_web_demo_rejects_malformed_json_and_oversized_payloads():
+    import urllib.error
+
+    bot = KidSafeChatbot(llm_client=MockLLMClient())
+    server = ThreadingHTTPServer(("127.0.0.1", 0), create_handler(bot, default_lang="en"))
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    try:
+        base_url = f"http://127.0.0.1:{port}"
+        bad_req = urllib.request.Request(
+            f"{base_url}/api/chat",
+            data=b"{not-valid-json",
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            urllib.request.urlopen(bad_req)
+            assert False, "Expected HTTP 400"
+        except urllib.error.HTTPError as err:
+            assert err.code == 400
+
+        big_req = urllib.request.Request(
+            f"{base_url}/api/chat",
+            data=b"x" * 5000,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            urllib.request.urlopen(big_req)
+            assert False, "Expected HTTP 413"
+        except urllib.error.HTTPError as err:
+            assert err.code == 413
+    finally:
+        server.shutdown()
+        server.server_close()

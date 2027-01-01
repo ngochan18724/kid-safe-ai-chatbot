@@ -176,9 +176,22 @@ def create_handler(bot: KidSafeChatbot, default_lang: Language = "vi") -> type[B
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
                 return
 
-            length = int(self.headers.get("Content-Length", "0"))
-            raw = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
-            data = json.loads(raw)
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid Content-Length"})
+                return
+            if length > 4096:
+                self._send_json(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "Payload too large"})
+                return
+            try:
+                raw = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
+                data = json.loads(raw)
+                if not isinstance(data, dict):
+                    raise ValueError("JSON body must be an object")
+            except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Malformed JSON payload"})
+                return
             msg = str(data.get("message", ""))
             lang: Language = "en" if data.get("language") == "en" else default_lang
 
@@ -211,6 +224,8 @@ def main() -> None:
     provider = args.provider or cfg.llm_provider
     bot = KidSafeChatbot(llm_client=_build_client(provider, cfg), config=cfg)
     server = ThreadingHTTPServer((args.host, args.port), create_handler(bot, default_lang=args.lang))
+    if args.host not in ("127.0.0.1", "localhost", "::1"):
+        print("WARNING: Binding to a non-localhost interface exposes your local API key to external network requests.")
     print(f"Kid-Safe Web Demo ({provider}) running at http://{args.host}:{args.port}")
     try:
         server.serve_forever()

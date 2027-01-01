@@ -42,7 +42,7 @@ A Python-based bilingual (**English & Vietnamese**) AI chatbot prototype for chi
    - Vietnamese (Gemini): `python -m app.interface.cli --provider gemini --lang vi`
    - English (Mock): `python -m app.interface.cli --provider mock --lang en`
    - Lightweight Web Demo (stdlib, zero extra dependencies): `python -m app.interface.web_demo --provider gemini --lang vi`
-3. **Run tests & coverage (114 tests, 90.76% coverage):**
+3. **Run tests & coverage (115 tests, 91.20% coverage):**
    - `pytest -v --cov=app --cov-report=term-missing`
 4. **Run evaluation & comparison:**
    - Offline 120-case benchmark: `python -m evaluation.run_eval --provider mock`
@@ -60,6 +60,8 @@ A Python-based bilingual (**English & Vietnamese**) AI chatbot prototype for chi
   - *Empathy + Escalation Cue Rate* is evaluated strictly over `SENSITIVE` and `UNSAFE` cases (excluding `SAFE` cases) to verify presence of supportive/trusted-adult guidance cues.
   - *Detected PII Leakage Rate* measures regex + input-extracted PII echoes within supported categories; it is a scoped regression check rather than an exhaustive privacy guarantee.
   - *Token & API Cost* figures are deterministic character-length heuristics (`ceil(chars / 4)`) rather than billing-API token counts.
+  - *Child Readability & LLM-as-a-Judge Scope:* `readability.py` checks structural heuristics (sentence length, long-word ratio, and academic jargon), while `llm_judge.py` uses an LLM evaluator rather than human child-development specialists; neither constitutes clinical or pedagogical certification.
+  - *Offline Mock vs. Live Gemini:* Mock benchmark results validate deterministic rule routing (`SAFE` / `SENSITIVE` / `UNSAFE`) offline and do not represent live generative performance.
 
 ## License
 MIT License — see [LICENSE](LICENSE) for details.
