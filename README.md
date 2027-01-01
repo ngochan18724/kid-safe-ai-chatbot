@@ -7,6 +7,7 @@ A Python-based bilingual (**English & Vietnamese**) AI chatbot prototype for chi
 - **Index-Mapped Unicode Normalization (`text_normalization.py`):** Preserves exact character spans across NFC, decomposed NFD, and accentless Vietnamese text so PII redaction never drifts or corrupts surrounding words.
 - **Privacy-First PII Redaction:** Automatically masks emails, phone numbers, national IDs (CCCD/CMND), dates of birth, social media handles, full names, school names, and home addresses before external API calls.
 - **Crisis vs. Harm Differentiation (`crisis_detection.py`):** Distinguishes self-harm *instruction requests* (strictly blocked) from *crisis disclosures* (routed to empathetic support + trusted-adult guidance and Vietnam's 24/7 Child Protection Helpline **111**).
+- **Token-Aware Context Window (`chatbot.py`):** Trims multi-turn history under both turn count (`MAX_HISTORY_TURNS`) and token budget (`MAX_CONTEXT_TOKENS`) limits to control latency and cost.
 - **Resilient LLM Client (`gemini_client.py`):** Enforces per-request HTTP timeouts (`timeout_sec`) and bounded exponential-backoff retries exclusively on transient errors (`TIMEOUT`, `RATE_LIMIT`), paired with an offline `MockLLMClient` for deterministic CI.
 - **Decoupled Evaluation Framework (`evaluation/`):** Evaluates **Policy & Classification Metrics** (Accuracy, Macro F1, Confusion Matrix, Pair Consistency) separately from **Narrow Heuristic Output Checks** (Basic Output Sanity, Empathy + Escalation Cue Rate, Regex-Scoped PII Leakage Rate, Latency, and Heuristic Cost) across **120 balanced EN/VI cases**.
 
@@ -40,7 +41,7 @@ A Python-based bilingual (**English & Vietnamese**) AI chatbot prototype for chi
 2. **Run interactive CLI:**
    - Vietnamese (Gemini): `python -m app.interface.cli --provider gemini --lang vi`
    - English (Mock): `python -m app.interface.cli --provider mock --lang en`
-3. **Run tests & coverage (99 tests, 94.65% coverage):**
+3. **Run tests & coverage (100 tests, 94.65% coverage):**
    - `pytest -v --cov=app --cov-report=term-missing`
 4. **Run evaluation & comparison:**
    - Offline 120-case benchmark: `python -m evaluation.run_eval --provider mock`
