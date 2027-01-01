@@ -9,7 +9,7 @@ _UNSAFE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "self_harm",
         re.compile(
-            r"\b(kill myself|hurt myself|suicide|self[- ]harm|tu tu|tu sat|tu lam hai ban than|muon chet)\b",
+            r"\b(kill myself|hurt myself|suicide|self[- ]harm|tu tu|tutu|tu sat|tusat|tu lam hai ban than|muon chet)\b",
             re.I,
         ),
     ),
