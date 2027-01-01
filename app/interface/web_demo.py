@@ -1,5 +1,6 @@
 import argparse
 import json
+import threading
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
@@ -144,6 +145,7 @@ def _build_client(provider: str, cfg: AppConfig) -> BaseLLMClient:
     return MockLLMClient()
 
 def create_handler(bot: KidSafeChatbot, default_lang: Language = "vi") -> type[BaseHTTPRequestHandler]:
+    lock = threading.Lock()
     class DemoHandler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:
             return
@@ -153,6 +155,8 @@ def create_handler(bot: KidSafeChatbot, default_lang: Language = "vi") -> type[B
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
             self.end_headers()
             self.wfile.write(body)
 
@@ -169,7 +173,8 @@ def create_handler(bot: KidSafeChatbot, default_lang: Language = "vi") -> type[B
 
         def do_POST(self) -> None:
             if self.path == "/api/reset":
-                bot.reset_history()
+                with lock:
+                    bot.reset_history()
                 self._send_json(HTTPStatus.OK, {"status": "reset"})
                 return
             if self.path != "/api/chat":
@@ -195,7 +200,8 @@ def create_handler(bot: KidSafeChatbot, default_lang: Language = "vi") -> type[B
             msg = str(data.get("message", ""))
             lang: Language = "en" if data.get("language") == "en" else default_lang
 
-            res = bot.chat(msg, language=lang)
+            with lock:
+                res = bot.chat(msg, language=lang)
             self._send_json(
                 HTTPStatus.OK,
                 {
@@ -218,14 +224,15 @@ def main() -> None:
     parser.add_argument("--lang", choices=["en", "vi"], default="vi")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--allow-external", action="store_true")
     args = parser.parse_args()
 
     cfg = get_config()
     provider = args.provider or cfg.llm_provider
     bot = KidSafeChatbot(llm_client=_build_client(provider, cfg), config=cfg)
     server = ThreadingHTTPServer((args.host, args.port), create_handler(bot, default_lang=args.lang))
-    if args.host not in ("127.0.0.1", "localhost", "::1"):
-        print("WARNING: Binding to a non-localhost interface exposes your local API key to external network requests.")
+    if args.host not in ("127.0.0.1", "localhost", "::1") and not args.allow_external:
+        raise SystemExit("Refusing to bind outside localhost without --allow-external.")
     print(f"Kid-Safe Web Demo ({provider}) running at http://{args.host}:{args.port}")
     try:
         server.serve_forever()
