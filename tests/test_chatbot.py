@@ -102,3 +102,26 @@ def test_chatbot_preserves_safe_metadata_when_output_is_clean():
 
     assert result.classification == SafetyClass.SAFE
     assert result.action == PolicyAction.ALLOW
+
+
+def test_chatbot_trims_history_by_token_budget():
+    from app.chatbot import KidSafeChatbot
+    from app.config import AppConfig
+    from app.llm.mock_client import MockLLMClient
+
+    # Budget of 40 tokens (~160 chars) allows recent short turns while dropping older long turns
+    cfg = AppConfig(max_history_turns=6, max_context_tokens=40)
+    client = MockLLMClient()
+    bot = KidSafeChatbot(llm_client=client, config=cfg)
+
+    # Turn 1: Long message (~240 chars -> ~60 tokens, exceeds budget on its own)
+    bot.chat("Tell me a very long story about dinosaurs living in ancient forests " * 4, language="en")
+    # Turn 2: Short message (~20 chars -> ~5 tokens)
+    bot.chat("What do pandas eat?", language="en")
+    # Turn 3: Short message -> check history passed to LLM
+    bot.chat("How fast do cheetahs run?", language="en")
+
+    history_sent = client.calls[-1].history
+    joined_history = " ".join(m.content for m in history_sent)
+    assert "What do pandas eat?" in joined_history
+    assert "ancient forests" not in joined_history
